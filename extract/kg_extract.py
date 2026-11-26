@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from collections import Counter
 from pathlib import Path
 
@@ -28,7 +29,6 @@ from extract.slots import (
     EVENT_TYPES as _EVENT_TYPES,
     SUBTYPES as _SUBTYPES,
     prompt_block,
-    slot_names,
     slots_of,
 )
 from extract.validate import evidence_sentence, locate_span
@@ -195,7 +195,8 @@ PREFIX_OK_LEAD = re.compile(r"^(?:当地|该地|本国|外媒|境外|该国|上�
 TYPE_CUES = (
     ("空袭", re.compile(r"空袭|轰炸|空投|炮击|火箭弹袭击|导弹袭击")),
     ("拦截", re.compile(r"拦截|击落|击毁|防空作战|成功拦")),
-    ("发射", re.compile(r"发射|试射|射出|打出")),
+    # 「发射场」「发射阵地」「发射井」是设施，不是发射动作
+    ("发射", re.compile(r"发射(?!场|阵地|架|装置|井|车|管)|试射|射出|打出")),
     ("打击",
      re.compile(
          r"打击|袭击|攻击|突击|猛攻|强攻|摧毁|击毙|打死|打伤|交火|激战|"
@@ -342,7 +343,7 @@ time 事件发生时间。原文里写的时间表述，必须逐字取自原文
 
 每条事件必须给两个标签，先判一级再判二级：
 
-1. event_type 一级，从这五类里选一个：{event_types}
+1. event_type 一级，从这八类里选一个：{event_types}
 
    **判定依据是被陈述的事实本身，不看有没有「称」「表示」「宣布」这类引述动词。**
    新闻报道几乎每句话都来自某方口径，引述动词不改变事实的性质。
@@ -356,7 +357,7 @@ time 事件发生时间。原文里写的时间表述，必须逐字取自原文
      正例：「美方谴责伊朗空袭」→ 表态·谴责
      正例：「伊方否认参与袭击」→ 表态·否认
      正例：「中方呼吁各方克制」→ 表态·呼吁
-   - 五类判据：
+   - 八类判据：
 
    - 对抗：双方或多方发生武力冲突、控制争夺、强制拘押。有明确的敌对方，或单方施加武力。
    - 部署：己方兵力的移动、集结、演练、撤收，无直接交火。
@@ -364,7 +365,9 @@ time 事件发生时间。原文里写的时间表述，必须逐字取自原文
    - 表态：只表达态度、评价或立场，不陈述具体动作。
    - 灾伤：人员伤亡、设施损毁、事故灾害。重点在后果，不在动作。
    - 治理：立法、司法、人事任免等建制内程序性行为。
-   - 其他：明确不属于上述六类的。
+   - 军备：装备本身的研制、试验、生产、交付、展示。重点在装备状态，不在兵力调动。
+     注意「军备」是事件类型，「装备」是实体类型，不要把两者混用。
+   - 其他：明确不属于上述八类的。
 
 2. subtype 二级，必须属于该一级：{subtypes}
    对抗下：打击（袭击、攻击、交火、造成伤亡）、空袭（航空器投弹或扫射）、
@@ -379,9 +382,10 @@ time 事件发生时间。原文里写的时间表述，必须逐字取自原文
    灾伤下：伤亡（人员死伤、战果统计）、事故（坠机、爆炸、失火、泄漏、断电等非交战损毁）
    治理下：立法（法案通过、决议、批准条约）、司法（立案、起诉、审判、判决）、人事（任命、免职、辞职、提名）、
    行政（审批、禁令、制裁、查扣、接管、应急预案）
+   军备下：研发（研制、立项、设计、定型、改进型）、试验（试验、测试、试射、试飞、海试、首飞、下水、试车、验收）、
+   生产（量产、投产、产能、下线）、交付（交付、移交、列装、接装、军售到货）、展示（展示、亮相、公开、公布设施）
 
-   「其他」只收技术进展、装备研制等明确不属于上述六类的。
-   判不出归属时宁可归入「表态」，不要随手丢进「其他」。
+   「其他」只收明确不属于上述八类的。判不出归属时宁可归入「表态」，不要随手丢进「其他」。
    其他一级不设二级，留空。
 
    「美国助理国务卿」这类不是事件，不要抽。
@@ -395,6 +399,12 @@ time 事件发生时间。原文里写的时间表述，必须逐字取自原文
   重点在「谁打了谁」这个动作，归对抗。交战过程中的伤亡数字挂在对抗事件的「战果」槽位上，
   单独成条的伤亡通报归灾伤。
 - 治理与表态的分界：宣布人事变动是表态·声明；议会表决通过、正式任命、立案侦查是治理。
+- 军备与对抗·发射的分界：试射、试验若是在验证装备本身（命中指标、验收、试飞），归军备·试验；
+  若是把弹药打向敌方目标，归对抗·发射。前者没有敌方目标，后者有。
+- 军备与部署·演习的分界：演习中顺带试验了新装备，事件主体是演习，归部署·演习，
+  不要因为出现「试验」就改判军备；反过来，单件装备的试验即使有部队参加，也是军备·试验。
+- 军备与部署·投送的分界：装备「列装、交付、接装」归军备·交付；部队带着装备开进某地归部署·投送。
+- 军备与作战的分界：装备被摧毁、被击落不是军备事件，是对抗的「战果」，不要抽成军备。
 - 判不出二级时留空，不要硬套。
 
 事件还要标 kind：
@@ -472,7 +482,13 @@ kind 与 event_type 正交：「宣布将增兵」是 部署·部署 + 计划；
 建边的基本要求：事件文本里出现的施动者、被作用对象、地点、装备，都要建成本类型的对应槽位边。
 只有文本、没有边的事件视为残缺。
 反例：事件「阿拉伯联合酋长国军队当天开始从也门撤离」，只写事件不建边。
-正例：同上 → 部署方=阿联酋，兵力=阿联酋军队，起点=也门
+正例：同上 → 部署方=阿联酋军队，起点=也门（兵力与部署方为同一实体，不重复填）
+
+**兵力 只在它与部署方不是同一个实体时才填**：部署方=美国国防部、兵力=第82空降师，两者都填；
+部署方=阿联酋军队、兵力=阿联酋军队，只填部署方。
+
+**evidence 只在端点不在事件文本内时才写**：端点（head 或 tail）已经出现在事件文本里，evidence 留空即可，
+程序会用事件文本作证据。只有端点来自同一段落的其他句子时，才把那一句抄进 evidence。
 
 受击方 / 打击对象 / 事发地点 三者的分工是这一层最容易混的地方，按「谁」「什么」「哪」来分：
 
@@ -649,7 +665,7 @@ kind 与 event_type 正交：「宣布将增兵」是 部署·部署 + 计划；
 JSON：
 {{
   "entities": [{{"type": "国家|机构|人物|装备|地点|作品", "text": "原文片段"}}],
-  "events": [{{"text": "事件原文片段", "event_type": "对抗|部署|合作|表态|灾伤|治理|其他", "subtype": "该一级下的二级类型，可留空", "kind": "发生|计划", "trigger": "触发词（原文中的一个词或短语）", "time": "原文的时间表述，没有就留空"}}],
+  "events": [{{"text": "事件原文片段", "event_type": "对抗|部署|合作|表态|灾伤|治理|军备|其他", "subtype": "该一级下的二级类型，可留空", "kind": "发生|计划", "trigger": "触发词（原文中的一个词或短语）", "time": "原文的时间表述，没有就留空"}}],
   "relations": [{{"name": "关系名", "head": "起点原文", "tail": "终点原文", "evidence": "支撑该边的原句", "stance": "仅表态边需要"}}],
   "persons": [{{"name": "人物姓名原文", "attrs": {{"别名": "", "性别": ""}}}}]
 }}
@@ -710,7 +726,12 @@ Every event carries two labels. Judge the first level first, then the second.
    - 部署: movement, massing, drill, or withdrawal of one's own forces, without direct fighting.
    - 合作: multiple parties reaching consensus or helping each other.
    - 表态: attitude, evaluation, or position only, with no concrete action stated.
-   - 其他: accident, legislation, personnel, investigation, none of the above.
+   - 灾伤: casualties, damage to facilities, accidents. The consequence is the point, not the action.
+   - 治理: legislation, court proceedings, appointments — institutional procedure.
+   - 军备: development, testing, production, delivery, or display of the equipment itself.
+     The point is the state of the hardware, not the movement of troops.
+     Note: 军备 is the event type; 装备 is the entity type. Never mix them up.
+   - 其他: none of the above.
 
 2. subtype, second level, must belong to that first level: {subtypes}
    Under 对抗: 打击 (attack, clash, casualties), 空袭 (aircraft bombing or strafing),
@@ -727,11 +748,26 @@ Every event carries two labels. Judge the first level first, then the second.
    Under 表态: 声明 (statement, announcement), 呼吁 (appeal, urge),
    警告 (warn, threaten), 否认 (deny, refute), 承认 (acknowledge, confirm),
    谴责 (condemn, protest)
+   Under 灾伤: 伤亡 (deaths and injuries), 事故 (crash, fire, spill, outage)
+   Under 治理: 立法 (bill passed, resolution), 司法 (charge, trial, verdict),
+   人事 (appoint, dismiss, resign), 行政 (approve, ban, sanction, seize)
+   Under 军备: 研发 (develop, design, prototype, type certification),
+   试验 (test, trial, test-fire, test-flight, sea trial, maiden flight, launch, acceptance),
+   生产 (produce, mass-produce, capacity, roll off the line),
+   交付 (deliver, hand over, commission, take delivery),
+   展示 (display, unveil, reveal, show a facility)
    Under 其他 there is no second level; leave it blank.
 
    Disambiguation:
    - 签署 is the result reached; 谈判 is the process under way.
    - 表态 collects pure attitude only. "Condemned the strike" is 表态; "reported the strike" is 对抗·打击.
+   - 军备·试验 versus 对抗·发射: a test-fire that validates the weapon (hits the target range,
+     passes acceptance, test flight) is 军备·试验; firing at an enemy target is 对抗·发射.
+   - 军备·试验 versus 部署·演习: if the event is an exercise that happens to try new kit,
+     it stays 部署·演习; a trial of a single system is 军备·试验 even if troops take part.
+   - 军备·交付 versus 部署·投送: commissioning or handing over hardware is 军备·交付;
+     troops moving with their kit into an area is 部署·投送.
+   - Destroyed or shot-down equipment is 对抗 combat result, not an 军备 event.
    - Leave subtype blank when it cannot be determined; do not force a value.
 
 kind is 发生 (happened) or 计划 (planned), independent of event_type:
@@ -808,10 +844,17 @@ Negative: 事发地点=Hamas command post — a command post is a target, use �
 One-line test: **"what was destroyed?" → 打击对象; "where did it happen?" → 事发地点.**
 If the text names only a region and no concrete target, fill 事发地点 and leave 打击对象 empty.
 
-发射平台 vs 发射物 is the most common confusion:
-Positive: "Israeli drones fired two missiles" → 发射平台=drone, 发射物=missile
-Positive: "Russia launched 370 drones" → 发射物=drones (no platform; the drones are fired)
+发射平台 vs 发射物 only applies to 对抗·发射. In 打击/空袭/拦截 there is no 发射平台 or 发射物 slot;
+the incoming or dropped ordnance is the strike itself, not an argument.
+Positive (对抗·发射): "Israeli drones fired two missiles" → 发射平台=drone, 发射物=missile
+Positive (对抗·发射): "Russia launched 370 drones" → 发射物=drones (no platform; the drones are fired)
 Negative: never put the same equipment under both slots.
+
+兵力 only when it differs from 部署方: 部署方=US DoD with 兵力=82nd Airborne fills both;
+部署方=UAE armed forces with the same force fills only 部署方.
+
+evidence only when an endpoint is not inside the event text. If both head and tail appear in the
+event text, leave evidence blank; the program uses the event text as evidence.
 
 战果 records only the outcome, never the incoming scale:
 Positive: "the strike killed 19 people" → 战果=19 killed
@@ -879,7 +922,7 @@ Person attribute names must be: {attrs}. The person's name is the 人物 entity 
 JSON:
 {{
   "entities": [{{"type": "国家|机构|人物|装备|地点|作品", "text": "source span"}}],
-  "events": [{{"text": "event span", "event_type": "对抗|部署|合作|表态|其他", "subtype": "subtype under that level, may be blank", "kind": "发生|计划"}}],
+  "events": [{{"text": "event span", "event_type": "对抗|部署|合作|表态|灾伤|治理|军备|其他", "subtype": "subtype under that level, may be blank", "kind": "发生|计划"}}],
   "relations": [{{"name": "relation", "head": "source span", "tail": "source span", "evidence": "supporting sentence", "stance": "for 表态 only"}}],
   "persons": [{{"name": "name span", "attrs": {{"别名": "", "性别": ""}}}}]
 }}
@@ -1103,14 +1146,40 @@ def title_name_part(name: str) -> str:
     return t[end:].strip() if end < len(t) else ""
 
 
+def _strip_equipment_modifiers(text: str) -> str:
+    """去掉「攻击无人机」「打击导弹」里的动作词，避免被当成对抗。
+
+    装备名里的「攻击/打击」是型号属性，不是交战动作。
+    """
+    return re.sub(
+        r"(?:攻击|打击|侦察|预警|运输|加油|电子战)(?:型|用)?"
+        r"(?:无人机|飞机|机|直升机|潜艇|舰|艇|导弹|装备|系统|平台)",
+        "", text or "",
+    )
+
+
+# 已完成实战、投入前线、被部队使用：这些都说明装备已经脱离研制阶段，
+# 归对抗或部署，不归装备。出现在句子里就否决装备判定。
+EQ_VETO = re.compile(
+    r"首次实战|投入实战|投入战场|投入前线|实战检验|实战测试|实战运用|"
+    r"参战|作战使用|已投入使用|已装备部队|被.{0,8}军队使用"
+)
+
+
 def guess_subtype(text: str) -> tuple[str, str]:
     """按线索词猜 (一级, 二级)。
 
     先按旧 16 类线索定一级；一级为「部署」时再用细分线索定二级。
-    灾伤与治理是新加的一级，旧线索表里没有，靠独立线索判断。
+    灾伤、治理、装备是新加的一级，旧线索表里没有，靠独立线索判断。
     """
-    t = text or ""
-    # 灾伤与治理优先：这两类的线索更具体，避免被「打击」「声明」等泛线索吃掉
+    t = _strip_equipment_modifiers(text)
+    # 装备优先于对抗：试射、试验这类词同时命中「发射」「演习」，
+    # 但只要语句在说装备本身的状态，就是装备事件。
+    if not EQ_VETO.search(t):
+        for name, rx in EQUIPMENT_CUES:
+            if rx.search(t):
+                return ("军备", name)
+    # 灾伤与治理次之：这两类的线索更具体，避免被「打击」「声明」等泛线索吃掉
     for name, rx in CASUALTY_CUES:
         if rx.search(t):
             return ("灾伤", name)
@@ -1160,6 +1229,31 @@ GOVERN_CUES = (
     ("司法", re.compile(r"立案|侦查|起诉|审判|判决|判处|开庭|拘留|拘押|提起诉讼")),
     ("人事", re.compile(r"任命|免职|撤职|辞职|提名|就任|撤销.{0,8}资格|换人")),
 )
+
+
+# 装备一级的二级线索。
+# 关键约束：每条线索都要同时出现装备名，否则「试验」「测试」会把部署·演习和
+# 对抗·发射吃掉，「生产」「交付」也会命中石油生产、遗体归还这类句子。
+_EQ = r"导弹|无人机|战机|战斗机|轰炸机|舰|潜艇|坦克|装甲|雷达|卫星|火箭|炮|直升机|拦截弹|防空|航母|护卫舰|驱逐舰|飞机|发动机|弹药|航天器|运载火箭|装备|武器|系统|原型机|样机|原子弹|核弹|炮弹|无人机艇|潜航器|无人艇|激光|电子战"
+
+
+def _eq_with(verbs: str, gap: int = 20) -> re.Pattern:
+    """装备名与动作词在同一小句内共现，两个方向都收。"""
+    return re.compile(
+        rf"(?:{_EQ})[^。；]{{0,{gap}}}(?:{verbs})|(?:{verbs})[^。；]{{0,{gap}}}(?:{_EQ})"
+    )
+
+
+EQUIPMENT_CUES = (
+    ("交付", _eq_with(r"交付|移交|列装|接装|验收交付|军售|接收|采购|订购|引进|下单")),
+    ("生产", _eq_with(r"量产|投产|生产|产能|下线|开工建造|生产线")),
+    ("研发", _eq_with(r"研发|研制|立项|定型|改进型|原型")),
+    ("试验", _eq_with(r"试验|测试|试射|试飞|海试|试航|首飞|下水|试车|验收")),
+    ("展示", _eq_with(r"展示|展出|亮相|公开|公布|披露|曝光")),
+)
+_EQ_RE = re.compile(_EQ)
+
+
 
 
 def guess_event_type(text: str) -> str:
@@ -1254,7 +1348,7 @@ def _has_actor_by_slot(ev: dict, text: str, ents: dict[str, set[str]]) -> bool:
     否则「遭袭」「被击落」这类无主句会产出无法归属的事件。
     """
     et = ev.get("event_type") or ""
-    if et not in ("部署", "灾伤", "治理"):
+    if et not in ("部署", "灾伤", "治理", "军备"):
         return False
     slots = slots_of(et, ev.get("subtype") or "")
     if not slots:
@@ -1489,6 +1583,12 @@ def check_block(parsed: dict, hay: str) -> dict:
         stype = str(item.get("subtype") or "").strip()
         kind = str(item.get("kind") or "").strip()
 
+        # 军备类必须指得出装备。文本里没有任何装备词，说明是「研发取得进展」
+        # 「车间投产」这类产业动态，不是军备事件，退回其他。
+        if etype == "军备" and not _EQ_RE.search(_strip_equipment_modifiers(text)):
+            etype, stype = "其他", ""
+            dropped["armament_no_object"] += 1
+
         # 一级类型校验。表态类由文本线索判定，不由模型指定 kind
         if etype not in EVENT_TYPES:
             pair = guess_subtype(text)
@@ -1513,6 +1613,12 @@ def check_block(parsed: dict, hay: str) -> dict:
                     dropped["subtype_missing"] += 1
         else:
             stype = ""
+
+        # 军备只有研发/试验/生产/交付/展示五个二级，覆盖完整。
+        # 五个都套不上，说明它其实不是军备事件（如「库存消耗八成」是战备损耗），退回其他。
+        if etype == "军备" and not stype:
+            etype = "其他"
+            dropped["armament_no_subtype"] += 1
 
         # kind 只表发生/计划；表态由一级类型表达，不再进入 kind
         if kind not in EVENT_KINDS:
@@ -1673,6 +1779,11 @@ def check_block(parsed: dict, hay: str) -> dict:
         head = _keep_span(raw_head, hay)
         tail = _keep_span(raw_tail, hay)
         evidence = _keep_span(str(rel.get("evidence") or ""), hay)
+        # 模型偶尔整批漏掉 evidence。此时若 head 能对回原文，就用 head 那句当证据，
+        # 否则一条边都留不下，实体跟着全部孤立，整篇只剩空壳事件。
+        if not evidence and head:
+            dropped["relation_evidence_fallback"] += 1
+            evidence = head
         # 职务串已并入姓名时，端点跟着换成姓名
         head = alias.get(head, head)
         tail = alias.get(tail, tail)
@@ -1711,11 +1822,17 @@ def check_block(parsed: dict, hay: str) -> dict:
             continue
         # 槽位必须是该事件类型声明过的，不再有「通用角色」例外
         ev = events.get(head)
+        slot_guard = ""
         if ev:
-            allowed = set(slot_names(ev["event_type"], ev.get("subtype") or ""))
-            if name not in allowed:
+            declared = {s.name: s for s in slots_of(ev["event_type"], ev.get("subtype") or "")}
+            if name not in declared:
                 dropped["relation_slot_not_allowed"] += 1
                 continue
+            slot_guard = declared[name].guard or ""
+        # 带关键词约束的槽位（协议、法案）：端点不像这类文书就说明填错了
+        if slot_guard and not re.search(slot_guard, tail):
+            dropped["relation_slot_guard"] += 1
+            continue
         # 施动方类槽位不能是记者、发言人这类转述者
         if name in ACTOR_SLOTS and is_non_actor(tail):
             dropped["relation_non_actor"] += 1
@@ -1850,6 +1967,46 @@ def merge_blocks(blocks: list[dict]) -> dict:
     }
 
 
+def _is_length_truncation(exc: BaseException) -> bool:
+    msg = str(exc)
+    return "finish_reason=length" in msg or "输出被截断" in msg
+
+
+def _extract_chunk(doc: NewsDoc, chunk: str, *, chunk_id: str, errors: list[str]) -> list[dict]:
+    """抽一块；输出截断时再切细重试，避免长综述整块失败。"""
+    hay = f"{doc.title}\n{chunk}"
+    system, user = build_prompt(doc, chunk)
+    try:
+        raw = chat_json(system, user)
+        return [check_block(parse_llm_json(raw), hay)]
+    except Exception as exc:
+        if not _is_length_truncation(exc):
+            errors.append(f"{chunk_id}: {type(exc).__name__}: {exc}")
+            return []
+        # 默认 3500 字块事件太密时会撞 max_tokens；逐级缩小
+        for limit in (1800, 1000, 600):
+            if len(chunk) <= limit:
+                continue
+            print(
+                f"  [warn] {chunk_id} 输出截断，按 {limit} 字再切",
+                file=sys.stderr, flush=True,
+            )
+            sub_blocks: list[dict] = []
+            sub_errors: list[str] = []
+            for j, sub in enumerate(pieces(chunk, limit=limit)):
+                sub_blocks.extend(
+                    _extract_chunk(doc, sub, chunk_id=f"{chunk_id}.{limit}.{j}", errors=sub_errors)
+                )
+            if sub_blocks and not sub_errors:
+                return sub_blocks
+            if sub_blocks:
+                # 部分子块成功也收下，失败子块记入 errors
+                errors.extend(sub_errors)
+                return sub_blocks
+        errors.append(f"{chunk_id}: {type(exc).__name__}: {exc}")
+        return []
+
+
 def extract_doc(doc: NewsDoc) -> dict:
     """单篇抽取：块内联合抽取 + 合并。复合事件另由 composite 环节处理。"""
     chunks = pieces(doc.body)
@@ -1858,14 +2015,7 @@ def extract_doc(doc: NewsDoc) -> dict:
     errors = []
     for i, chunk in enumerate(chunks):
         covered += len(chunk)
-        hay = f"{doc.title}\n{chunk}"
-        system, user = build_prompt(doc, chunk)
-        try:
-            raw = chat_json(system, user)
-            parsed = parse_llm_json(raw)
-            blocks.append(check_block(parsed, hay))
-        except Exception as exc:
-            errors.append(f"chunk{i}: {type(exc).__name__}: {exc}")
+        blocks.extend(_extract_chunk(doc, chunk, chunk_id=f"chunk{i}", errors=errors))
     merged = merge_blocks(blocks) if blocks else {
         "events": [], "entities": [], "relations": [], "persons": [], "dropped": {},
     }

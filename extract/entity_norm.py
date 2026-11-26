@@ -19,6 +19,8 @@ import re
 # ---------------------------------------------------------------- 别名归一
 
 # 简称/别称 -> 规范全称。键必须能在原文里作为独立片段出现。
+# 只收「同一个实体的不同写法」。上下级关系（美国海军 属于 美国）不在这里处理，
+# 那是机构→国家的辖属，由图谱上卷做。
 ORG_ALIAS = {
     # 军队简称
     "以军": "以色列国防军",
@@ -28,6 +30,11 @@ ORG_ALIAS = {
     "叙军": "叙利亚武装力量",
     "伊军": "伊朗武装力量",
     "土军": "土耳其武装力量",
+    "以空军": "以色列空军",
+    "以海军": "以色列海军",
+    "美海军陆战队": "美国海军陆战队",
+    "美军方": "美国军方",
+    "革命卫队海军": "伊朗伊斯兰革命卫队海军",
     # 武装组织
     "黎真主党": "黎巴嫩真主党",
     "真主党": "黎巴嫩真主党",
@@ -40,13 +47,20 @@ ORG_ALIAS = {
     "伊斯兰国": "极端组织“伊斯兰国”",
     "ISIS": "极端组织“伊斯兰国”",
     "IS": "极端组织“伊斯兰国”",
+    "快速支援部队": "苏丹快速支援部队",
+    "南方过渡委员会": "也门南方过渡委员会",
+    "巴安全部队": "巴基斯坦安全部队",
     # 机构简称
     "五角大楼": "美国国防部",
     "俄国防部": "俄罗斯国防部",
     "美国防部": "美国国防部",
+    "美国务院": "美国国务院",
+    "以国防部": "以色列国防部",
     "以色列国防部": "以色列国防部",
     "伊朗革命卫队": "伊朗伊斯兰革命卫队",
     "革命卫队": "伊朗伊斯兰革命卫队",
+    "伊斯兰革命卫队": "伊朗伊斯兰革命卫队",
+    "伊朗情报部门": "伊朗情报部",
     "海合会": "海湾阿拉伯国家合作委员会",
     "北约": "北大西洋公约组织",
     "联合国安理会": "联合国安全理事会",
@@ -57,6 +71,17 @@ ORG_ALIAS = {
     "乌空军": "乌克兰空军",
     "俄海军": "俄罗斯海军",
     "乌海军": "乌克兰海军",
+    "中国海警": "中国海警局",
+    "海上自卫队": "日本海上自卫队",
+    "人民海军": "中国海军",
+    "印尼海军": "印度尼西亚海军",
+    "叙过渡政府": "叙利亚过渡政府",
+    "叙利亚过渡政府军队": "叙利亚过渡政府",
+    # 国家异形
+    "沙特": "沙特阿拉伯",
+    "美利坚合众国": "美国",
+    "大不列颠及北爱尔兰联合王国": "英国",
+    "俄联邦": "俄罗斯",
 }
 
 # 归一后仍视为机构（用于类型修正）
@@ -110,6 +135,21 @@ def normalize_org(name: str) -> str:
     """机构名归一：简称折算成规范全称，未收录的原样返回。"""
     n = (name or "").strip()
     return ORG_ALIAS.get(n, n)
+
+
+def _resolve_country(name: str, countries: set[str] | None = None) -> str:
+    """按名称里的国别标志判定归属。判不出返回空串。
+
+    只在本模块内部用，避免与 country_infer 循环导入。
+    """
+    from extract.country_infer import resolve_country
+    return resolve_country(name, countries)
+
+
+def _resolve_place(name: str, countries: set[str] | None = None) -> tuple[str, str]:
+    """地点归国或归区，返回 (kind, value)。"""
+    from extract.place_country import resolve_place
+    return resolve_place(name, countries)
 
 
 def is_generic_place(name: str) -> bool:
@@ -228,6 +268,34 @@ def apply(rows: list[dict]) -> tuple[list[dict], dict]:
                 ev["text"] = alias_map[ev["text"]]
             evs.append(ev)
         new["events"] = evs
+
+        # 4. 机构挂国家：给每个机构实体补 country 字段。
+        # 这只是给下游聚合用的便捷字段，不改图结构，也不新增辖属边。
+        # 已有辖属边时以边为准；没有时才按名称里的国别标志推断。
+        countries = {e.get("text") for e in new["entities"] if e.get("type") == "国家"}
+        affil = {r.get("head"): r.get("tail") for r in new["relations"] if r.get("name") == "辖属"}
+        for e in new["entities"]:
+            if e.get("type") != "机构":
+                continue
+            c = affil.get(e.get("text")) or _resolve_country(e.get("text"), countries)
+            if c and c != e.get("text"):
+                e["country"] = c
+                stat["org_with_country"] += 1
+
+        # 5. 地点挂国家或区域。跨国区域（中东、南海）标 region 而不是硬归某国，
+        # 它们在态势图里本身就是一个展示单位。
+        for e in new["entities"]:
+            if e.get("type") != "地点":
+                continue
+            kind, val = _resolve_place(e.get("text"), countries)
+            if not kind:
+                continue
+            if kind == "country":
+                e["country"] = val
+                stat["place_with_country"] += 1
+            else:
+                e["region"] = val
+                stat["place_with_region"] += 1
 
         out.append(new)
     return out, dict(stat)

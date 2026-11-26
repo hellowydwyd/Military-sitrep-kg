@@ -30,7 +30,7 @@ OUT_DIR = DATA / "dataset"
 # 关系归属统一取自 extract/slots.py。
 # 注意「部署方」是同名多义：作事件论元（事件→机构）归 EE，作装备关系（装备→机构）归 RE。
 # 所以按「关系名 + 头端点是否事件」判别，不能只看名字。
-from extract.slots import DOMAIN, ROLE_NAMES  # noqa: E402
+from extract.slots import DOMAIN, ROLE_NAMES, slot_names  # noqa: E402
 
 # 十个实体间结构关系归 RE
 RE_RELATIONS = {"隶属", "辖属", "驻地", "部署方", "去向", "任职", "会晤", "搭载", "位于", "敌对"}
@@ -128,7 +128,11 @@ def _bilingual(row: dict) -> dict:
 def to_ner(row: dict) -> dict:
     ents = []
     for e in row.get("entities") or []:
-        ents.append({"text": e["text"], "type": e["type"]})
+        item = {"text": e["text"], "type": e["type"]}
+        # 机构的国家归属。下游做国别聚合时用得上，不必再自己推断。
+        if e.get("country"):
+            item["country"] = e["country"]
+        ents.append(item)
     return {
         "doc_id": row.get("doc_id"),
         "title": row.get("title"),
@@ -141,12 +145,17 @@ def to_ner(row: dict) -> dict:
 def to_ee(row: dict) -> dict:
     events = []
     for ev in row.get("events") or []:
+        # 论元只保留当前槽位表里声明过的。槽位表收紧后（删掉死槽位），
+        # 旧抽取结果里的这些边要在这里过滤，不必重新调模型。
+        declared = set(slot_names(ev.get("event_type"), ev.get("subtype") or ""))
         args = []
         for x in row.get("relations") or []:
             if x["head"] != ev["text"]:
                 continue
             # 头端点就是本事件，必是论元；再排除「包含」这类事件间结构
             if x["name"] == "包含" or x["name"] not in EE_RELATIONS:
+                continue
+            if declared and x["name"] not in declared:
                 continue
             item = {"role": x["name"], "text": x["tail"]}
             # 端点被降级为泛称：值保留，但没有对应的图节点

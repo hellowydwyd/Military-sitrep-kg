@@ -30,7 +30,14 @@ main { flex: 1; overflow: auto; padding: 18px; min-height: 0; }
 #v-net.on { display: flex; flex-direction: column; height: 100%; }
 /* 事件网络：同样整屏填充 */
 #v-evnet.on { display: flex; flex-direction: column; height: 100%; min-height: 0; }
-#v-map.on { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+#v-map.on, #v-sitrep.on { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+#v-sitrep .card { display: flex; flex-direction: column; flex: 1; min-height: 0; margin-bottom: 0; }
+#sitrepStage { display: flex; flex: 1 1 auto; min-height: 0; gap: 12px; }
+#sitrepMapWrap { position: relative; flex: 1 1 auto; min-width: 0; min-height: 0;
+  border-radius: 12px; overflow: hidden; background: #0b1522;
+  box-shadow: inset 0 0 0 1px #1c2836; }
+#sitrepBody { flex: 0 0 332px; min-height: 0; overflow-x: hidden; overflow-y: auto; padding-right: 2px; }
+#sitrepBody .sit-route { flex-basis: 112px; }
 #v-map .card { margin-bottom: 0; }
 #v-evnet .card { margin-bottom: 0; }
 #v-evnet #evwrap { flex: 1 1 auto; }
@@ -96,6 +103,25 @@ main { flex: 1; overflow: auto; padding: 18px; min-height: 0; }
   font-weight: 700; paint-order: stroke; stroke: #12151a; stroke-width: 3px;
   stroke-linejoin: round; }
 #netsvg .ehalo { fill: rgba(91,159,196,.13); pointer-events: none; }
+#netsvg .eflag { pointer-events: none; }
+#netLegend {
+  position: absolute; left: 12px; top: 12px; z-index: 3;
+  display: flex; gap: 12px; align-items: center;
+  padding: 4px 10px; border-radius: 8px; pointer-events: none;
+  background: rgba(8, 14, 22, .82); border: 1px solid #2a3c50;
+  font-size: 11px; color: #d5deea;
+}
+#netLegend span { display: inline-flex; align-items: center; gap: 5px; }
+#netLegend svg { width: 22px; height: 10px; display: block; }
+#mapLegend {
+  position: absolute; left: 12px; top: 12px; z-index: 3;
+  display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center;
+  max-width: 420px; padding: 4px 10px; border-radius: 8px; pointer-events: none;
+  background: rgba(8, 14, 22, .82); border: 1px solid #2a3c50;
+  font-size: 11px; color: #d5deea;
+}
+#mapLegend span { display: inline-flex; align-items: center; gap: 5px; }
+#mapLegend svg { width: 22px; height: 10px; display: block; }
 .dim .edge { opacity: .10; }
 .dim .enode { opacity: .28; }
 .dim .elabel { opacity: .35; }
@@ -169,7 +195,8 @@ main { flex: 1; overflow: auto; padding: 18px; min-height: 0; }
 /* 世界地图 */
 #mapsvg { cursor: grab; }
 #mapsvg.grabbing { cursor: grabbing; }
-#mapsvg .mcountry { stroke: #1e2630; stroke-width: .5; transition: fill .15s; }
+#mapsvg .mcountry { stroke: #1c2b3a; stroke-width: .65; stroke-linejoin: round;
+  transition: fill .15s; }
 #mapsvg .mcountry:hover { stroke: #d9b978; stroke-width: 1; }
 #mapsvg .marc { fill: none; stroke-linecap: round; pointer-events: none; }
 #mapsvg .mlabel { font-size: 10px; fill: #cbd3de; pointer-events: none;
@@ -241,10 +268,82 @@ main { flex: 1; overflow: auto; padding: 18px; min-height: 0; }
   radial-gradient(circle at 50% 45%, #1a1e25 0%, #13161b 70%);
   border-radius: 8px; cursor: grab; }
 #netcv:active { cursor: grabbing; }
+#sitrepSvg { cursor: grab; }
+#sitrepSvg.grabbing { cursor: grabbing; }
+#sitrepSvg .sarc-flow {
+  stroke-dasharray: 2 11;
+  animation: sitrep-flow 1.05s linear infinite;
+}
+@keyframes sitrep-flow { to { stroke-dashoffset: -26; } }
+#sitrepTime {
+  position: relative; z-index: 1; flex: 0 0 auto; margin: 0 0 10px;
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 8px 6px; background: rgba(8, 14, 22, .88);
+  border: 1px solid #2a3c50; border-radius: 10px;
+}
+#sitrepPlay, #sitrepAll {
+  flex: 0 0 auto; background: #1a2734; color: #e7eef6;
+  border: 1px solid #34506a; border-radius: 7px;
+  padding: 4px 10px; cursor: pointer; font-size: 12px;
+}
+#sitrepPlay.on { background: #e2c27a; color: #1a1408; border-color: #e2c27a; }
+#sitrepAll.on { color: #f4e4bf; border-color: #e2c27a; }
+#sitrepTrack { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+#sitrepWeeks { display: flex; align-items: flex-end; height: 26px; gap: 1px; }
+.sit-week { flex: 1 1 0; min-width: 0; height: 2px; padding: 0; border: 0;
+  background: #2a4156; border-radius: 1px; cursor: pointer; }
+#sitrepTime.strike .sit-week { background: #5a3038; }
+.sit-week.on { background: #e2c27a; }
+#sitrepTime.strike .sit-week.on { background: #f0b4bc; }
+#sitrepMonths { display: flex; gap: 1px; }
+.sit-mlab { flex: 1 1 0; min-width: 0; font-size: 9px; color: #7f8c9c;
+  text-align: center; overflow: hidden; white-space: nowrap; }
+#sitrepScrub { width: 100%; height: 12px; margin: 0; accent-color: #e2c27a; cursor: pointer; }
+#sitrepWhen { flex: 0 0 auto; width: 148px; text-align: right;
+  font-size: 11.5px; color: #d5deea; font-variant-numeric: tabular-nums; }
+#sitrepLegend {
+  position: absolute; left: 14px; top: 38px; z-index: 3;
+  display: flex; gap: 12px; align-items: center;
+  padding: 4px 10px; border-radius: 8px; pointer-events: none;
+  background: rgba(8, 14, 22, .82); border: 1px solid #2a3c50;
+  font-size: 11px; color: #d5deea;
+}
+#sitrepLegend span { display: inline-flex; align-items: center; gap: 4px; }
+#sitrepLegend svg { width: 16px; height: 16px; display: block; }
+#sitrepLegend.strike .lg-eq { display: none; }
+#sitrepLegend .lg-strike { display: none; }
+#sitrepLegend.strike .lg-strike { display: inline; color: #9aa6b5; }
+.sit-row { padding: 7px 8px; border-bottom: 1px solid #1b2027; cursor: pointer;
+  border-radius: 6px; }
+.sit-row.on { background: #16202c; box-shadow: inset 3px 0 0 #e2c27a; }
+.sit-main { display: flex; align-items: center; gap: 8px; }
+.sit-route { flex: 0 0 128px; font-size: 12.5px; }
+.sit-bar { flex: 1; height: 6px; background: #12151a; border-radius: 3px; overflow: hidden; }
+.sit-bar i { display: block; height: 100%; }
+.sit-n { flex: 0 0 32px; text-align: right; color: var(--gold);
+  font-variant-numeric: tabular-nums; font-size: 12px; }
+.sit-eq { display: flex; flex-wrap: nowrap; gap: 4px; margin-top: 6px; overflow: hidden; }
+.sit-chip { display: inline-block; margin: 0; padding: 1px 7px; max-width: 108px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  border-radius: 9px; background: #1a2431; color: #b7c6d6; font-size: 11px; }
+.sit-chip.plane { color: #d7ecff; }
+.sit-chip.ship { color: #bfe3c9; }
+.sit-chip.air { color: #f0d7a8; }
+.sit-chip.missile { color: #f0b4a8; }
+.sit-chip.tank { color: #e6d2a4; }
+.sit-more { font-size: 11px; color: #6b7280; line-height: 18px; flex: 0 0 auto; }
+#sitrepSvg .slabel { font-size: 12px; font-weight: 600; fill: #f4f7fb;
+  pointer-events: none; paint-order: stroke; stroke: #0b121c; stroke-width: 3px;
+  stroke-linejoin: round; letter-spacing: .03em; }
+#mapsvg .mcountry, #sitrepSvg .mcountry, #mapsvg .marc, #sitrepSvg .sarc,
+#mapsvg .sgrid line, #sitrepSvg .sgrid line {
+  vector-effect: non-scaling-stroke;
+}
 /* 世界地图 */
 #mapsvg { cursor: grab; }
 #mapsvg.grabbing { cursor: grabbing; }
-#mapsvg .mcountry { stroke: #1e2630; stroke-width: .5; transition: fill .15s; }
+#mapsvg .mcountry { stroke: #1c2b3a; stroke-width: .65; stroke-linejoin: round;
+  transition: fill .15s; }
 #mapsvg .mcountry:hover { stroke: #d9b978; stroke-width: 1; }
 #mapsvg .marc { fill: none; stroke-linecap: round; pointer-events: none; }
 #mapsvg .mlabel { font-size: 10px; fill: #cbd3de; pointer-events: none;
@@ -353,6 +452,7 @@ select.f { background: #12151a; border: 1px solid var(--line2); color: var(--ink
     <div class="tab" data-v="net">国家关系</div>
     <div class="tab" data-v="timeline">时间分布</div>
     <div class="tab" data-v="rank">实体排行</div>
+    <div class="tab" data-v="sitrep">军事态势</div>
     <div class="tab" data-v="events">事件检索</div>
   </nav>
   <div class="meta" id="meta"></div>
@@ -363,7 +463,7 @@ select.f { background: #12151a; border: 1px solid var(--line2); color: var(--ink
     <div class="card" style="display:flex;flex-direction:column;flex:1;min-height:0;margin-bottom:0">
       <div class="card-h">
         <h2>世界态势地图</h2>
-        <span class="hint">点一个国家，弹出该国的事件脉络。颜色深浅为对抗强度。</span>
+        <span class="hint">连线按事件类型着色，每类只画最粗的几条。箭头两端是国家圆点。滚轮缩小可看全球。</span>
       </div>
       <div class="row">
         <select class="f" id="mapMode">
@@ -378,6 +478,7 @@ select.f { background: #12151a; border: 1px solid var(--line2); color: var(--ink
           <option value="部署">只看部署</option>
           <option value="合作">只看合作</option>
           <option value="灾伤">只看灾伤</option>
+          <option value="军备">只看军备</option>
         </select>
         <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)">
           <input type="checkbox" id="mapArcs" checked /> 跨国连线
@@ -386,8 +487,15 @@ select.f { background: #12151a; border: 1px solid var(--line2); color: var(--ink
       </div>
       <div id="mapsplit" style="display:flex;flex:1 1 auto;min-height:0">
         <div id="mapwrap" style="position:relative;flex:1 1 100%;min-width:0;
-          border-radius:10px;overflow:hidden;background:#0d1117">
+          border-radius:10px;overflow:hidden;background:#0c1a28">
           <svg id="mapsvg" style="width:100%;height:100%;display:block"></svg>
+          <div id="mapLegend">
+            <span><svg viewBox="0 0 22 10"><path d="M1 5 H21" stroke="#cf6b76" stroke-width="2.6" stroke-linecap="round"/></svg>对抗</span>
+            <span><svg viewBox="0 0 22 10"><path d="M1 5 H21" stroke="#5fb3a1" stroke-width="2.6" stroke-linecap="round"/></svg>合作</span>
+            <span><svg viewBox="0 0 22 10"><path d="M1 5 H21" stroke="#5b9fc4" stroke-width="2.6" stroke-linecap="round"/></svg>部署</span>
+            <span><svg viewBox="0 0 22 10"><path d="M1 5 H21" stroke="#d9b978" stroke-width="2.6" stroke-linecap="round"/></svg>表态</span>
+            <span><svg viewBox="0 0 22 10"><path d="M1 5 H21" stroke="#c9a227" stroke-width="2.6" stroke-linecap="round"/></svg>军备</span>
+          </div>
           <div class="net-tip" id="mapTip"></div>
           <div class="net-hint">点击国家查看事件脉络 · 滚轮缩放 · 拖拽平移</div>
         </div>
@@ -401,20 +509,26 @@ select.f { background: #12151a; border: 1px solid var(--line2); color: var(--ink
     <div class="card">
       <div class="card-h">
         <h2>国家关系网络</h2>
-        <span class="hint">机构已上卷到国家。连线粗细表示共同事件数，红色为对抗、绿色为合作。</span>
+        <span class="hint">图例在左上角。线上数字是决定颜色的那一类次数，悬停可看三类各有多少。</span>
       </div>
       <div class="row">
         <span class="hint">最少事件数</span>
         <input type="range" id="netTh" min="1" max="20" value="2" style="width:180px" />
         <span class="hint" id="netThV">2</span>
         <select class="f" id="netMode">
-          <option value="all">全部互动</option>
-          <option value="对抗">只看对抗</option>
+          <option value="all">全部关系</option>
+          <option value="对抗">只看对打</option>
+          <option value="协同">只看协同</option>
           <option value="合作">只看合作</option>
         </select>
       </div>
       <div id="netwrap">
         <svg id="netsvg"></svg>
+        <div id="netLegend">
+          <span><svg viewBox="0 0 22 10"><path d="M1 5 H21" stroke="#cf6b76" stroke-width="2.6" stroke-linecap="round"/></svg>对打</span>
+          <span><svg viewBox="0 0 22 10"><path d="M1 5 H21" stroke="#e2c27a" stroke-width="2.6" stroke-linecap="round"/></svg>协同</span>
+          <span><svg viewBox="0 0 22 10"><path d="M1 5 H21" stroke="#5fb3a1" stroke-width="2.6" stroke-linecap="round"/></svg>合作</span>
+        </div>
         <div class="net-tip" id="netTip"></div>
       </div>
     </div>
@@ -445,6 +559,55 @@ select.f { background: #12151a; border: 1px solid var(--line2); color: var(--ink
         <select class="f" id="rankType"></select>
       </div>
       <div id="rankList"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-sitrep">
+    <div class="card" style="display:flex;flex-direction:column;flex:1;min-height:0;margin-bottom:0">
+      <div class="card-h">
+        <h2>军事态势</h2>
+        <span class="hint">默认对准战区，只画最粗的 8 条。点右侧一条，这条箭头会亮出来，其余变淡。图例在地图左上角。</span>
+      </div>
+      <div class="row">
+        <select class="f" id="sitrepMode">
+          <option value="deploy">兵力投向</option>
+          <option value="strike">打击网络</option>
+        </select>
+        <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)">
+          <input type="checkbox" id="sitrepArc" checked /> 显示连线
+        </label>
+        <span class="hint" id="sitrepStat"></span>
+      </div>
+      <div id="sitrepTime">
+        <button type="button" id="sitrepPlay">播放</button>
+        <button type="button" id="sitrepAll" class="on">全年</button>
+        <div id="sitrepTrack">
+          <div id="sitrepWeeks"></div>
+          <input id="sitrepScrub" type="range" min="0" max="0" value="0" />
+          <div id="sitrepMonths"></div>
+        </div>
+        <span id="sitrepWhen">全年累计</span>
+      </div>
+      <div id="sitrepStage">
+      <div id="sitrepMapWrap">
+        <svg id="sitrepSvg" style="width:100%;height:100%;display:block"></svg>
+        <div class="net-tip" id="sitrepTip"></div>
+        <div id="sitrepMapTitle" style="position:absolute;left:14px;top:12px;
+          font-size:13px;font-weight:600;color:#eef3f8;letter-spacing:.06em;
+          pointer-events:none;text-shadow:0 1px 3px #000">兵力投向</div>
+        <div class="net-hint" style="top:12px;bottom:auto">滚轮缩放 · 拖拽平移</div>
+        <div id="sitrepLegend">
+          <span><svg viewBox="0 0 16 16"><path d="M1 8 H11 M8 4 L13 8 L8 12" fill="none" stroke="#ffe7a3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>流向</span>
+          <span class="lg-eq"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#0c1824" stroke="#d7ecff"/><path d="M13 8 L4 12 L6.5 8 L4 4 Z" fill="#d7ecff"/></svg>飞机</span>
+          <span class="lg-eq"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#0c1824" stroke="#bfe3c9"/><path d="M3 10 L5 6 H12 L14 10 Z M8 6 V3" fill="none" stroke="#bfe3c9" stroke-width="1.2" stroke-linejoin="round"/></svg>舰船</span>
+          <span class="lg-eq"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#0c1824" stroke="#f0d7a8"/><path d="M7 4 Q13 8 7 12 M7 8 H4 M4 6 V10" fill="none" stroke="#f0d7a8" stroke-width="1.2" stroke-linecap="round"/></svg>防空</span>
+          <span class="lg-eq"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#0c1824" stroke="#f0b4a8"/><path d="M13 8 L9.2 9.5 L5 9 L5 7 L9.2 6.5 Z" fill="#f0b4a8"/><path d="M5 9 L3 11 M5 7 L3 5" fill="none" stroke="#f0b4a8" stroke-width="1.2" stroke-linecap="round"/></svg>导弹</span>
+          <span class="lg-eq"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#0c1824" stroke="#e6d2a4"/><path d="M3 11 H12 M4 11 V8.5 H11 V11 M6.2 8.5 H9 V6.2 H6.2 Z M9 7.1 H12.4" fill="none" stroke="#e6d2a4" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"/></svg>坦克</span>
+          <span class="lg-strike">打击图没有装备标注</span>
+        </div>
+      </div>
+      <div id="sitrepBody"></div>
+      </div>
     </div>
   </section>
 
@@ -482,10 +645,14 @@ select.f { background: #12151a; border: 1px solid var(--line2); color: var(--ink
 
 
 <script>
-const G = __(DATA)__;
+// 整张图谱在 sitrep-data.json，打开后再取。态势聚合很小，直接放在页面里。
+const GRAPH_URL = "__(GRAPH_URL)__";
+const DEPLOY = __(DEPLOY)__;
+const STRIKE = __(STRIKE)__;
+const PLACE_LL = __(PLACES)__;
 const TYPE_COLOR = {
   "对抗": "#cf6b76", "部署": "#6fa8dc", "合作": "#5fb3a1",
-  "表态": "#d9b978", "灾伤": "#9b8ec4", "治理": "#a8a8a8", "其他": "#6b7280",
+  "表态": "#d9b978", "灾伤": "#9b8ec4", "治理": "#a8a8a8", "军备": "#c9a227", "其他": "#6b7280",
 };
 const NODE_COLOR = {
   "国家": "#cf6b76", "机构": "#d9b978", "人物": "#6fa8dc",
@@ -493,16 +660,50 @@ const NODE_COLOR = {
   "事件": "#e07a5f", "文档": "#4a5260",
 };
 
-const nodes = new Map(G.nodes.map(n => [n.id, n]));
-const events = G.nodes.filter(n => n.type === "事件");
-const orgCountry = G.org_country || {};
+let G = null;
+let nodes = new Map();
+let events = [];
+let orgCountry = {};
+let evArgs = new Map();
+let TR_KIDS = new Map();
+let evArgMap = new Map();
+let childParents = new Map();
+let graphReady = false;
 
-// 事件 -> 论元
-const evArgs = new Map();
-for (const e of G.edges) {
-  if (e.kind !== "arg") continue;
-  if (!evArgs.has(e.from)) evArgs.set(e.from, []);
-  evArgs.get(e.from).push({ role: e.rel, target: e.to });
+function ingestGraph(data) {
+  G = data;
+  nodes = new Map(G.nodes.map(n => [n.id, n]));
+  events = G.nodes.filter(n => n.type === "事件");
+  orgCountry = G.org_country || {};
+  evArgs = new Map();
+  TR_KIDS = new Map();
+  evArgMap = new Map();
+  childParents = new Map();
+  for (const e of G.edges) {
+    if (e.kind === "arg") {
+      if (!evArgs.has(e.from)) evArgs.set(e.from, []);
+      evArgs.get(e.from).push({ role: e.rel, target: e.to });
+      if (!evArgMap.has(e.from)) evArgMap.set(e.from, []);
+      evArgMap.get(e.from).push({ role: e.rel, target: e.to });
+    }
+    if (e.rel === "subevent") {
+      if (!TR_KIDS.has(e.from)) TR_KIDS.set(e.from, []);
+      TR_KIDS.get(e.from).push(e.to);
+      if (!childParents.has(e.to)) childParents.set(e.to, []);
+      childParents.get(e.to).push(e.from);
+    }
+  }
+  graphReady = true;
+  const meta = document.getElementById("meta");
+  if (meta) meta.textContent = `${G.meta.docs} 篇 · ${events.length} 事件 · ${G.meta.nodes} 节点`;
+  if (mapGeo && document.getElementById("v-map").classList.contains("on")) buildMap();
+  buildNet();
+  buildTimeline();
+  buildRank();
+  buildEvents();
+  if (document.getElementById("v-net").classList.contains("on") && netNodes.length) {
+    setTimeout(() => { if (netNodes.length) fitNetView(); }, 30);
+  }
 }
 
 // 机构上卷到国家
@@ -520,38 +721,23 @@ const ACTOR = new Set(__(ACTOR_ROLES)__);
 // 以下三个共享结构原属「事件树/事件网络」，删掉那两个视图后仍需保留，地图页要用。
 const TR_COLOR = {
   "对抗": "#cf6b76", "部署": "#5b9fc4", "合作": "#5fb3a1",
-  "表态": "#d9b978", "灾伤": "#9b8ec4", "治理": "#8b93a1", "其他": "#6b7280",
+  "表态": "#d9b978", "灾伤": "#9b8ec4", "治理": "#8b93a1", "军备": "#c9a227", "其他": "#6b7280",
 };
 
-// 复合事件 -> 原子子事件
-const TR_KIDS = new Map();
-for (const e of G.edges) {
-  if (e.rel !== "subevent") continue;
-  if (!TR_KIDS.has(e.from)) TR_KIDS.set(e.from, []);
-  TR_KIDS.get(e.from).push(e.to);
-}
-
-// 事件 -> 论元（role, target）
-const evArgMap = new Map();
-for (const e of G.edges) {
-  if (e.kind !== "arg") continue;
-  if (!evArgMap.has(e.from)) evArgMap.set(e.from, []);
-  evArgMap.get(e.from).push({ role: e.rel, target: e.to });
-}
-
-// 中文国名 -> GeoJSON 里的英文名。只收本项目出现过的 44 个。
+// 中文国名 -> GeoJSON 里的英文名。只收图谱里出现过的国家。
 const CN2EN = {
   "中国": "China", "乌克兰": "Ukraine", "也门": "Yemen", "以色列": "Israel",
+  "阿富汗": "Afghanistan", "委内瑞拉": "Venezuela", "澳大利亚": "Australia",
   "伊拉克": "Iraq", "伊朗": "Iran", "俄罗斯": "Russia", "克罗地亚": "Croatia",
   "加拿大": "Canada", "加纳": "Ghana", "卡塔尔": "Qatar", "印度": "India",
   "叙利亚": "Syria", "土耳其": "Turkey", "尼日利亚": "Nigeria",
-  "巴勒斯坦": "Palestine", "巴基斯坦": "Pakistan", "巴拿马": "Panama",
+  "巴勒斯坦": "West Bank", "巴基斯坦": "Pakistan", "巴拿马": "Panama",
   "巴林": "Bahrain", "希腊": "Greece", "意大利": "Italy", "斯里兰卡": "Sri Lanka",
   "日本": "Japan", "朝鲜": "North Korea", "柬埔寨": "Cambodia",
   "格陵兰岛": "Greenland", "沙特": "Saudi Arabia", "沙特阿拉伯": "Saudi Arabia",
   "法国": "France", "波兰": "Poland", "泰国": "Thailand", "瑞士": "Switzerland",
-  "科威特": "Kuwait", "约旦": "Jordan", "美国": "United States of America",
-  "苏丹": "Sudan", "英国": "United Kingdom", "菲律宾": "Philippines",
+  "科威特": "Kuwait", "约旦": "Jordan", "美国": "USA",
+  "苏丹": "Sudan", "英国": "England", "菲律宾": "Philippines",
   "蒙古": "Mongolia", "阿根廷": "Argentina", "阿联酋": "United Arab Emirates",
   "韩国": "South Korea", "马里": "Mali", "黎巴嫩": "Lebanon",
 };
@@ -569,12 +755,23 @@ const CN_LL = {
   "沙特阿拉伯": [45, 24], "法国": [2, 46], "波兰": [19, 52], "泰国": [101, 15],
   "瑞士": [8, 46.8], "科威特": [47.8, 29.3], "约旦": [36, 31.2],
   "美国": [-98, 39], "苏丹": [30, 15.5], "英国": [-2, 54], "菲律宾": [122, 12],
+  "阿富汗": [66, 33], "委内瑞拉": [-66, 7], "澳大利亚": [134, -25],
   "蒙古": [103, 46], "阿根廷": [-64, -34], "阿联酋": [54, 24],
   "韩国": [127.5, 36], "马里": [-4, 17.5], "黎巴嫩": [35.8, 34],
+  // 底图 110m 没有这个小岛，多边形算不出中心
+  "新加坡": [103.85, 1.29],
 };
+
+// 英文名 -> 第一个中文名。画国家时不用再逐个扫描 CN2EN。
+const EN2CN = {};
+for (const cn of Object.keys(CN2EN)) {
+  const en = CN2EN[cn];
+  if (EN2CN[en] === undefined) EN2CN[en] = cn;
+}
 
 let mapGeo = null;          // GeoJSON
 let mapView = { x: 0, y: 0, k: 1 };
+let mapViewReady = false;
 let mapDrag = null;
 let mapSel = null;
 
@@ -585,6 +782,94 @@ let mapEvents = new Map();  // countryName -> [eventId...]
 /** 投影：等距圆柱，把经纬度映射到画布坐标 */
 function mapProject(lon, lat, W, H) {
   return [ (lon + 180) / 360 * W, (90 - lat) / 180 * H ];
+}
+
+function svgNode(tag, attrs) {
+  const el = document.createElementNS(SVG_NS, tag);
+  if (attrs) for (const k of Object.keys(attrs)) el.setAttribute(k, attrs[k]);
+  return el;
+}
+
+/** 海面铺在陆地后面。用纯色，避免渐变跟着缩放坐标系走样。 */
+function paintOcean(svg, g, gradId, H) {
+  g.appendChild(svgNode("rect", {
+    x: -8000, y: -8000, width: 16000, height: 16000, fill: "#143044",
+  }));
+}
+
+function paintGraticule(inner, W, mapH, project) {
+  const proj = project || mapProject;
+  const grid = svgNode("g", {
+    class: "sgrid", stroke: "#8eb4d4", "stroke-width": "0.7", fill: "none", opacity: "0.28",
+  });
+  for (let lon = -180; lon <= 180; lon += 30) {
+    const x = proj(lon, 0, W, mapH)[0];
+    grid.appendChild(svgNode("line", {
+      x1: x, y1: 0, x2: x, y2: mapH, "vector-effect": "non-scaling-stroke",
+    }));
+  }
+  for (let lat = -60; lat <= 60; lat += 30) {
+    const y = proj(0, lat, W, mapH)[1];
+    grid.appendChild(svgNode("line", {
+      x1: 0, y1: y, x2: W, y2: y, "vector-effect": "non-scaling-stroke",
+    }));
+  }
+  inner.appendChild(grid);
+}
+
+let mapScene = null;
+
+function applyScaledPins(root, k) {
+  const inv = (1 / (k || 1)).toFixed(5);
+  root.querySelectorAll("[data-pin]").forEach(el => {
+    const x = el.dataset.x, y = el.dataset.y;
+    el.setAttribute("transform", `translate(${x},${y}) scale(${inv}) translate(${-x},${-y})`);
+  });
+}
+
+function wrapMapX(view, worldW, viewW) {
+  if (!worldW || !viewW) return;
+  const k = view.k || 1;
+  const center = (viewW / 2 - view.x) / k;
+  const wrapped = ((center % worldW) + worldW) % worldW;
+  const delta = center - wrapped;
+  if (Math.abs(delta) > 0.5) view.x += delta * k;
+}
+
+/** 上下不绕回。地图比窗口高时，画面必须落在投影带里；比窗口矮时钉在正中。 */
+function clampMapY(view, top, height, viewH) {
+  if (!viewH || !height) return;
+  const k = view.k || 1;
+  const span = height * k;
+  if (span <= viewH + 0.5) {
+    view.y = (viewH - span) / 2 - top * k;
+    return;
+  }
+  const yMin = viewH - (top + height) * k;
+  const yMax = -top * k;
+  if (view.y < yMin) view.y = yMin;
+  else if (view.y > yMax) view.y = yMax;
+}
+
+function paintMapSel() {
+  if (!mapScene) return;
+  mapScene.root.querySelectorAll(".mcountry").forEach(p => {
+    if (p.dataset.cn && p.dataset.cn === mapSel) {
+      p.setAttribute("stroke", "#ffd98a");
+      p.setAttribute("stroke-width", "1.6");
+    } else {
+      p.removeAttribute("stroke");
+      p.removeAttribute("stroke-width");
+    }
+  });
+}
+
+function applyMapView() {
+  if (!mapScene) return;
+  clampMapY(mapView, mapScene.mapTop, mapScene.mapH, mapScene.viewH);
+  wrapMapX(mapView, mapScene.worldW, mapScene.viewW);
+  mapScene.root.setAttribute("transform", `translate(${mapView.x},${mapView.y}) scale(${mapView.k})`);
+  applyScaledPins(mapScene.root, mapView.k);
 }
 
 /** 计算每国的事件统计。事件按「事发地点/受击方」所属国家归属。 */
@@ -632,15 +917,15 @@ function buildMapStats() {
   }
 }
 
-/** 跨国连线：同一事件里同时出现的两个国家 */
+/** 跨国连线：同一事件里同时出现的两个国家。按事件类型分开计数。 */
 function buildMapArcs() {
-  const arcs = [];
-  const seen = new Set();
+  const count = new Map();
   const typeFilter = document.getElementById("mapType").value;
   for (const [ev, args] of evArgs) {
     const en = nodes.get(ev) || {};
     if (en.type !== "事件") continue;
-    if (typeFilter && en.event_type !== typeFilter) continue;
+    const typ = en.event_type || "其他";
+    if (typeFilter && typ !== typeFilter) continue;
     const set = new Set();
     for (const a of args) {
       if (!ACTOR.has(a.role)) continue;
@@ -651,35 +936,57 @@ function buildMapArcs() {
     for (let i = 0; i < arr.length; i++)
       for (let j = i + 1; j < arr.length; j++) {
         const k = [arr[i], arr[j]].sort().join("|");
-        if (seen.has(k)) continue;
-        seen.add(k);
-        arcs.push({ a: arr[i], b: arr[j], type: en.event_type || "其他" });
+        if (!count.has(k)) {
+          const [a, b] = k.split("|");
+          count.set(k, { a, b, byType: {} });
+        }
+        const rec = count.get(k);
+        rec.byType[typ] = (rec.byType[typ] || 0) + 1;
       }
   }
+  const arcs = [];
+  for (const rec of count.values()) {
+    for (const [typ, n] of Object.entries(rec.byType)) {
+      if (n < 2) continue;
+      arcs.push({ a: rec.a, b: rec.b, n, type: typ });
+    }
+  }
+  arcs.sort((x, y) => y.n - x.n);
   return arcs;
 }
 
+const MAP_ARC_CAP = { "对抗": 6, "合作": 4, "部署": 4, "表态": 3, "军备": 3, "灾伤": 2, "治理": 2 };
+
 function colorFor(v, max, mode) {
-  if (!v) return "#1a212b";
-  const t = Math.min(1, v / Math.max(max, 1));
+  if (!v) return "#4d6276";
+  const t = Math.sqrt(Math.min(1, v / Math.max(max, 1)));
   if (mode === "coop") {
-    // 绿
-    return `rgba(${Math.round(40 + 55 * (1 - t))},${Math.round(120 + 90 * t)},${Math.round(110 + 60 * t)},${0.25 + t * 0.65})`;
+    return `rgb(${Math.round(34 + 20 * (1 - t))},${Math.round(108 + 96 * t)},${Math.round(96 + 52 * t)})`;
   }
-  // 对抗/全部：红橙
-  return `rgba(${Math.round(150 + 85 * t)},${Math.round(50 + 60 * (1 - t))},${Math.round(60 + 20 * (1 - t))},${0.25 + t * 0.7})`;
+  return `rgb(${Math.round(150 + 96 * t)},${Math.round(72 + 36 * (1 - t))},${Math.round(68 + 14 * (1 - t))})`;
 }
 
 function buildMap() {
   const svg = document.getElementById("mapsvg");
-  if (!svg || !mapGeo) return;
+  if (!svg || !mapGeo || !graphReady) return;
   const mode = document.getElementById("mapMode").value;
-  buildMapStats();
-
   const W = svg.clientWidth || 900, H = svg.clientHeight || 460;
-  // 地图保持 2:1 比例，居中
+  const key = [W, H, mode, document.getElementById("mapType").value,
+    document.getElementById("mapArcs").checked ? 1 : 0].join("|");
+  if (mapScene && mapScene.key === key) {
+    applyMapView();
+    return;
+  }
+  buildMapStats();
+  // 地图保持 2:1 比例，居中。第一次打开对准中东，不要从整颗地球起笔。
   const mapH = Math.min(H, W / 2);
   const offY = (H - mapH) / 2;
+  if (!mapViewReady && W > 40 && H > 40) {
+    const k = 3.6;
+    const [cx, cy] = mapProject(46, 32, W, mapH);
+    mapView = { x: W / 2 - cx * k, y: H / 2 - (cy + offY) * k, k };
+    mapViewReady = true;
+  }
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   while (svg.firstChild) svg.removeChild(svg.firstChild);
 
@@ -690,7 +997,16 @@ function buildMap() {
 
   const inner = document.createElementNS(SVG_NS, "g");
   inner.setAttribute("transform", `translate(0,${offY})`);
+  paintOcean(svg, g, "oceanMap", H);
   g.appendChild(inner);
+  const tiles = [-W, 0, W].map(dx => {
+    const tile = document.createElementNS(SVG_NS, "g");
+    if (dx) tile.setAttribute("transform", `translate(${dx},0)`);
+    inner.appendChild(tile);
+    paintGraticule(tile, W, mapH);
+    return tile;
+  });
+  const addToTiles = (make) => { for (const tile of tiles) tile.appendChild(make()); };
 
   // 按数值取最大，决定色阶
   const vals = [];
@@ -703,101 +1019,162 @@ function buildMap() {
   // 国家路径
   for (const f of mapGeo.features) {
     const en = f.properties.name;
-    const cn = Object.keys(CN2EN).find(k => CN2EN[k] === en);
+    const cn = EN2CN[en] || null;
     const st = cn ? mapStat.get(cn) : null;
     const v = st ? (mode === "coop" ? st.coop : (mode === "hostile" ? st.hostile : st.total)) : 0;
 
     const d = geoToPath(f.geometry, W, mapH);
     if (!d) continue;
-    const path = document.createElementNS(SVG_NS, "path");
-    path.setAttribute("d", d);
-    path.setAttribute("class", "mcountry");
-    path.setAttribute("fill", colorFor(v, maxV, mode));
-    if (cn === mapSel) {
-      path.setAttribute("stroke", "#ffd98a");
-      path.setAttribute("stroke-width", 1.4);
-    }
-    if (cn && st) {
-      path.style.cursor = "pointer";
-      path.addEventListener("mouseenter", ev => {
-        const tip = document.getElementById("mapTip");
-        const tb = Object.entries(st.byType).sort((x, y) => y[1] - x[1])
-          .map(([k, n]) => `${k} ${n}`).join("　");
-        tip.innerHTML = `<b>${esc(cn)}</b><div class="tl">${st.total} 个事件</div>`
-          + `<div class="tl">${tb}</div>`;
-        tip.style.display = "block";
-        const wr = document.getElementById("mapwrap").getBoundingClientRect();
-        tip.style.left = Math.min(ev.clientX - wr.left + 14, wr.width - 220) + "px";
-        tip.style.top = Math.max(4, ev.clientY - wr.top - 10) + "px";
-      });
-      path.addEventListener("mouseleave", () => {
-        const tip = document.getElementById("mapTip");
-        if (tip) tip.style.display = "none";
-      });
-      path.addEventListener("click", ev => {
-        ev.stopPropagation();
-        mapSel = cn;
-        buildMap();
-        openMtModal(cn);
-      });
-    }
-    inner.appendChild(path);
+    addToTiles(() => {
+      const path = document.createElementNS(SVG_NS, "path");
+      path.setAttribute("d", d);
+      path.setAttribute("class", "mcountry");
+      path.setAttribute("vector-effect", "non-scaling-stroke");
+      path.setAttribute("fill", colorFor(v, maxV, mode));
+      if (cn) path.dataset.cn = cn;
+      if (cn && st) {
+        path.style.cursor = "pointer";
+        path.addEventListener("mouseenter", ev => {
+          const tip = document.getElementById("mapTip");
+          const tb = Object.entries(st.byType).sort((x, y) => y[1] - x[1])
+            .map(([k, n]) => `${k} ${n}`).join("　");
+          tip.innerHTML = `<b>${esc(cn)}</b><div class="tl">${st.total} 个事件</div>`
+            + `<div class="tl">${tb}</div>`;
+          tip.style.display = "block";
+          const wr = document.getElementById("mapwrap").getBoundingClientRect();
+          tip.style.left = Math.min(ev.clientX - wr.left + 14, wr.width - 220) + "px";
+          tip.style.top = Math.max(4, ev.clientY - wr.top - 10) + "px";
+        });
+        path.addEventListener("mouseleave", () => {
+          const tip = document.getElementById("mapTip");
+          if (tip) tip.style.display = "none";
+        });
+        path.addEventListener("click", ev => {
+          ev.stopPropagation();
+          mapSel = cn;
+          paintMapSel();
+          openMtModal(cn);
+        });
+      }
+      return path;
+    });
   }
 
-  // 跨国连线
+  // 每类事件各留最粗的几条，颜色跟类型走
+  const arcEnds = new Set();
   if (document.getElementById("mapArcs").checked) {
     const arcs = buildMapArcs();
-    const maxArc = Math.max(1, ...arcs.length ? [1] : [1]);
-    for (const a of arcs) {
+    const shown = [];
+    for (const [typ, cap] of Object.entries(MAP_ARC_CAP)) {
+      shown.push(...arcs.filter(a => a.type === typ).slice(0, cap));
+    }
+    const maxN = Math.max(1, ...shown.map(a => a.n), 1);
+    const typeLane = { "对抗": -1.2, "合作": 1.2, "部署": -2.2, "表态": 2.2, "军备": 0.4, "灾伤": -0.4, "治理": 0 };
+    const paintOrder = shown.slice().sort((x, y) => x.n - y.n);
+    paintOrder.forEach((a) => {
       const p = CN_LL[a.a], q = CN_LL[a.b];
-      if (!p || !q) continue;
+      if (!p || !q) return;
+      arcEnds.add(a.a); arcEnds.add(a.b);
       const [x1, y1] = mapProject(p[0], p[1], W, mapH);
       const [x2, y2] = mapProject(q[0], q[1], W, mapH);
-      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-      const dx = x2 - x1, dy = y2 - y1;
-      const len = Math.hypot(dx, dy) || 1;
-      const cx = mx - dy / len * len * 0.18;
-      const cy = my + dx / len * len * 0.18;
-      const path = document.createElementNS(SVG_NS, "path");
-      path.setAttribute("d", `M${x1},${y1} Q${cx},${cy} ${x2},${y2}`);
-      path.setAttribute("class", "marc");
-      const col = TR_COLOR[a.type] || "#8b93a1";
-      path.setAttribute("stroke", col);
-      path.setAttribute("stroke-width", 1.1);
-      path.setAttribute("stroke-opacity", 0.32);
-      inner.appendChild(path);
+      const len = Math.hypot(x2 - x1, y2 - y1) || 1;
+      const side = a.a < a.b ? 1 : -1;
+      const lane = (typeLane[a.type] || 0) * Math.max(6, Math.min(16, len * 0.07));
+      const bulge = (len < 40 ? Math.max(4, len * 0.32) : Math.min(36, Math.max(10, len * 0.12))) + lane;
+      const t = Math.sqrt(a.n / maxN);
+      const head = len < 40 ? 10 : 14;
+      const gap = head * 0.9 / (mapView.k || 1);
+      const geom = sitrepArcGeom(x1, y1, x2, y2, side, bulge, gap);
+      const col = TR_COLOR[a.type] || "#c9d1dc";
+      const arcAttrs = (stroke, width, opacity) => ({
+        d: geom.d, class: "marc", stroke,
+        "stroke-width": width,
+        "stroke-opacity": opacity,
+        "stroke-linecap": "round",
+        "vector-effect": "non-scaling-stroke",
+      });
+      const tipHtml = `<b>${esc(a.a)} — ${esc(a.b)}</b><div class="tl">${esc(a.type)} ${a.n} 次</div>`;
+      addToTiles(() => svgNode("path", arcAttrs(col, (2.4 + t * 2.2).toFixed(2), "0.28")));
+      addToTiles(() => {
+        const path = svgNode("path", arcAttrs(col, (1.25 + t * 1.35).toFixed(2), "0.92"));
+        path.style.cursor = "pointer";
+        path.addEventListener("mousemove", ev => {
+          const tip = document.getElementById("mapTip");
+          const wr = document.getElementById("mapwrap").getBoundingClientRect();
+          tip.innerHTML = tipHtml;
+          tip.style.display = "block";
+          tip.style.left = Math.min(ev.clientX - wr.left + 14, wr.width - 220) + "px";
+          tip.style.top = Math.max(4, ev.clientY - wr.top - 10) + "px";
+        });
+        path.addEventListener("mouseleave", () => {
+          const tip = document.getElementById("mapTip");
+          if (tip) tip.style.display = "none";
+        });
+        return path;
+      });
+      addToTiles(() => {
+        const g = svgNode("g");
+        sitrepArrowHead(g, geom.ax, geom.ay, geom.ux, geom.uy, head, col, "#f4f7fb");
+        return g;
+      });
+    });
+    for (const name of arcEnds) {
+      const ll = CN_LL[name];
+      if (!ll) continue;
+      const [x, y] = mapProject(ll[0], ll[1], W, mapH);
+      addToTiles(() => {
+        const pin = svgNode("g", { "data-pin": "1", "data-x": x.toFixed(1), "data-y": y.toFixed(1) });
+        pin.appendChild(svgNode("circle", {
+          cx: x, cy: y, r: 5.5, fill: "#0d1a26", stroke: "#f4f7fb", "stroke-width": 1.4,
+        }));
+        pin.appendChild(svgNode("circle", { cx: x, cy: y, r: 2, fill: "#f4f7fb" }));
+        return pin;
+      });
     }
     document.getElementById("mapStat").textContent =
-      `${mapStat.size} 个国家 · ${arcs.length} 条跨国连线`;
+      `${mapStat.size} 个国家 · 主要连线 ${shown.length} 条（共 ${arcs.length}）`;
   } else {
     document.getElementById("mapStat").textContent = `${mapStat.size} 个国家有事件`;
   }
 
   // 国家名标注（事件多的才标）
-  const top = [...mapStat.entries()].sort((a, b) => b[1].total - a[1].total).slice(0, 12);
-  for (const [c, st] of top) {
+  const topNames = new Set([...mapStat.entries()].sort((a, b) => b[1].total - a[1].total).slice(0, 12).map(x => x[0]));
+  for (const name of arcEnds) topNames.add(name);
+  const top = [...topNames].filter(c => mapStat.has(c) || arcEnds.has(c));
+  const placed = [];
+  for (const c of top) {
     const ll = CN_LL[c];
     if (!ll) continue;
     const [x, y] = mapProject(ll[0], ll[1], W, mapH);
-    const t = document.createElementNS(SVG_NS, "text");
-    t.setAttribute("x", x); t.setAttribute("y", y);
-    t.setAttribute("class", "mlabel");
-    t.setAttribute("text-anchor", "middle");
-    t.textContent = c;
-    inner.appendChild(t);
+    if (placed.some(p => Math.hypot(p.x - x, p.y - y) < 36)) continue;
+    placed.push({ x, y });
+    addToTiles(() => {
+      const pin = svgNode("g", { "data-pin": "1", "data-x": x.toFixed(1), "data-y": y.toFixed(1) });
+      const t = document.createElementNS(SVG_NS, "text");
+      t.setAttribute("x", x); t.setAttribute("y", y);
+      t.setAttribute("class", "mlabel");
+      t.setAttribute("text-anchor", "middle");
+      t.textContent = c;
+      pin.appendChild(t);
+      return pin;
+    });
   }
+  mapScene = { key, root: g, worldW: W, viewW: W, mapTop: offY, mapH, viewH: H };
+  paintMapSel();
+  applyMapView();
 }
 
-/** GeoJSON 几何 -> SVG path，坐标用等距圆柱投影 */
-function geoToPath(geom, W, H) {
+/** GeoJSON 几何 -> SVG path。project 缺省是等距圆柱，态势图用墨卡托。 */
+function geoToPath(geom, W, H, project) {
   if (!geom) return "";
+  const proj = project || mapProject;
   const polys = geom.type === "Polygon" ? [geom.coordinates] : geom.coordinates;
   let d = "";
   for (const poly of polys) {
     for (const ring of poly) {
       if (!ring || ring.length < 3) continue;
       ring.forEach((pt, i) => {
-        const [x, y] = mapProject(pt[0], pt[1], W, H);
+        const [x, y] = proj(pt[0], pt[1], W, H);
         d += (i === 0 ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1);
       });
       d += "Z";
@@ -826,7 +1203,7 @@ function closeMtModal() {
   const modal = document.getElementById("mtModal");
   if (modal) modal.classList.remove("open");
   mapSel = null;
-  buildMap();
+  paintMapSel();
 }
 
 /** 渲染脉络内容到弹出层 */
@@ -843,7 +1220,7 @@ function renderMt(country) {
     if (isComp(n)) comps.push(n);
     else {
       // 父复合事件也在本国集合里就跳过（避免重复显示）
-      const parents = G.edges.filter(e => e.rel === "subevent" && e.to === id).map(e => e.from);
+      const parents = childParents.get(id) || [];
       if (!parents.some(pid => ids.has(pid))) orphan.push(n);
     }
   }
@@ -851,7 +1228,7 @@ function renderMt(country) {
   comps.sort((a, b) => (b.time || "").localeCompare(a.time || ""));
   orphan.sort((a, b) => (b.time || "").localeCompare(a.time || ""));
 
-  const ORDER = ["对抗", "部署", "合作", "表态", "灾伤", "治理", "其他"];
+  const ORDER = ["对抗", "部署", "合作", "表态", "灾伤", "治理", "军备", "其他"];
   const byType = new Map();
   for (const c of comps) {
     const t = c.event_type || "其他";
@@ -1028,7 +1405,7 @@ if (mapsvg) {
     if (!mapDrag) return;
     mapView.x = mapDrag.vx + (e.clientX - mapDrag.x);
     mapView.y = mapDrag.vy + (e.clientY - mapDrag.y);
-    buildMap();
+    applyMapView();
   });
   window.addEventListener("mouseup", () => {
     mapDrag = null;
@@ -1043,7 +1420,7 @@ if (mapsvg) {
     mapView.x = mx - (mx - mapView.x) * (nk / mapView.k);
     mapView.y = my - (my - mapView.y) * (nk / mapView.k);
     mapView.k = nk;
-    buildMap();
+    applyMapView();
   });
 }
 document.getElementById("mapMode").onchange = buildMap;
@@ -1059,44 +1436,88 @@ let nodeDrag = null;       // 节点拖动
 let netHover = null;
 let netSel = null;
 
+const NET_ATTACK = new Set(["打击方", "袭击方", "发射方", "控制方"]);
+const NET_COOP = new Set(["甲方", "乙方", "援助方", "受援方"]);
+
+/** 一条事件里两个国家的角色方向：对打、同一方，或合作。 */
+function netPolarity(ra, rb) {
+  const atk = s => [...s].some(r => NET_ATTACK.has(r));
+  const coopSide = s => [...s].some(r => NET_COOP.has(r));
+  const opposed = (atk(ra) && rb.has("受击方")) || (atk(rb) && ra.has("受击方"))
+    || (ra.has("袭击方") && rb.has("拦截方")) || (rb.has("袭击方") && ra.has("拦截方"));
+  if (opposed) return "opposed";
+  const aligned = (atk(ra) && atk(rb))
+    || (ra.has("受击方") && rb.has("受击方"))
+    || (ra.has("拦截方") && rb.has("拦截方"))
+    || (atk(ra) && rb.has("拦截方")) || (atk(rb) && ra.has("拦截方"))
+    || (ra.has("部署方") && rb.has("部署方"));
+  if (aligned) return "same";
+  if (coopSide(ra) && coopSide(rb)) return "coop";
+  return "";
+}
+
 /**
- * 统计国家对。国家上卷后按类型标注对抗/合作。
- * 同时计算每对的细分：对抗次数、合作次数、总次数。
+ * 颜色看对打和协同谁更多。合作次数单独保留。
+ * 对打明显少于合作、又不到 5 次时，不把零星交火涂成对抗。
  */
+function netKind(l) {
+  const opposed = l.opposed || 0, same = l.same || 0, coop = l.coop || 0;
+  if (opposed > same && (opposed >= coop || opposed >= 5)) return "对抗";
+  if (same > opposed && (same >= coop || same >= 5)) return "协同";
+  if (coop > 0) return "合作";
+  if (opposed > 0) return "对抗";
+  if (same > 0) return "协同";
+  return "其他";
+}
+
+function netColor(kind) {
+  if (kind === "对抗") return "#cf6b76";
+  if (kind === "协同") return "#e2c27a";
+  if (kind === "合作") return "#5fb3a1";
+  return "#7c8593";
+}
+
+/** 国家对按角色方向计数，不再把事件类型直接涂到每条边上。 */
 function buildNet() {
-  const pairEv = new Map();
+  const pair = new Map();
   for (const [ev, args] of evArgs) {
-    const n = nodes.get(ev) || {};
-    const set = new Set();
+    const by = new Map();
     for (const a of args) {
       if (!ACTOR.has(a.role)) continue;
       const c = toCountry(a.target);
-      if (c) set.add(c);
+      if (!c) continue;
+      if (!by.has(c)) by.set(c, new Set());
+      by.get(c).add(a.role);
     }
-    const arr = [...set];
-    for (let i = 0; i < arr.length; i++)
+    const arr = [...by.keys()];
+    for (let i = 0; i < arr.length; i++) {
       for (let j = i + 1; j < arr.length; j++) {
+        const pole = netPolarity(by.get(arr[i]), by.get(arr[j]));
+        if (!pole) continue;
         const k = arr[i] < arr[j] ? arr[i] + "|" + arr[j] : arr[j] + "|" + arr[i];
-        if (!pairEv.has(k)) pairEv.set(k, []);
-        pairEv.get(k).push(n.event_type || "其他");
+        if (!pair.has(k)) pair.set(k, { opposed: 0, same: 0, coop: 0 });
+        pair.get(k)[pole] += 1;
       }
+    }
   }
   const th = Number(document.getElementById("netTh").value);
   const mode = document.getElementById("netMode").value;
 
   netLinks = [];
   const deg = new Map();
-  for (const [k, evs] of pairEv) {
+  for (const [k, c] of pair) {
     const [a, b] = k.split("|");
-    let list = evs;
-    if (mode !== "all") list = evs.filter(t => t === mode);
-    if (list.length < th) continue;
-    const hostile = list.filter(t => t === "对抗").length;
-    const coop = list.filter(t => t === "合作").length;
-    const kind = hostile >= coop ? "对抗" : (coop > 0 ? "合作" : "其他");
-    netLinks.push({ a, b, n: list.length, hostile, coop, kind });
-    deg.set(a, (deg.get(a) || 0) + list.length);
-    deg.set(b, (deg.get(b) || 0) + list.length);
+    const kind = netKind(c);
+    if (mode !== "all" && kind !== mode) continue;
+    const score = mode === "对抗" ? c.opposed
+      : mode === "协同" ? c.same
+      : mode === "合作" ? c.coop
+      : c.opposed + c.same + c.coop;
+    if (score < th) continue;
+    const n = kind === "对抗" ? c.opposed : kind === "协同" ? c.same : kind === "合作" ? c.coop : score;
+    netLinks.push({ a, b, n, opposed: c.opposed, same: c.same, coop: c.coop, kind });
+    deg.set(a, (deg.get(a) || 0) + score);
+    deg.set(b, (deg.get(b) || 0) + score);
   }
 
   const svg = document.getElementById("netsvg");
@@ -1128,7 +1549,7 @@ function layoutNet() {
   const cx = W / 2, cy = H / 2;
   const maxDeg = Math.max(1, ...netNodes.map(n => n.deg));
   const maxN = Math.max(1, ...netLinks.map(l => l.n));
-  netNodes.forEach(n => { n.r = 11 + Math.sqrt(n.deg / maxDeg) * 20; });
+  netNodes.forEach(n => { n.r = 15 + Math.sqrt(n.deg / maxDeg) * 13; });
 
   const index = new Map(netNodes.map(n => [n.id, n]));
   const ITER = 460;
@@ -1202,6 +1623,84 @@ function fitNetView(pad = 24) {
   renderNet();
 }
 
+/** 圆形国旗。素材是 circle-flags，文件在 static/flags。没有对应旗帜的名字继续用圆点。 */
+const FLAG = {
+  "中国": "cn", "中方": "cn", "我国": "cn",
+  "美国": "us", "美方": "us",
+  "俄罗斯": "ru", "乌克兰": "ua", "英国": "gb", "法国": "fr", "德国": "de",
+  "日本": "jp", "韩国": "kr", "朝鲜": "kp", "蒙古": "mn", "蒙古国": "mn",
+  "印度": "in", "巴基斯坦": "pk", "阿富汗": "af", "孟加拉国": "bd", "斯里兰卡": "lk",
+  "以色列": "il", "巴勒斯坦": "ps", "黎巴嫩": "lb", "叙利亚": "sy", "伊拉克": "iq",
+  "伊朗": "ir", "也门": "ye", "沙特阿拉伯": "sa", "沙特阿拉伯王国": "sa",
+  "阿联酋": "ae", "阿拉伯联合酋长国": "ae", "卡塔尔": "qa", "科威特": "kw",
+  "巴林": "bh", "阿曼": "om", "约旦": "jo", "土耳其": "tr", "埃及": "eg",
+  "塞浦路斯": "cy", "格陵兰岛": "gl",
+  "越南": "vn", "老挝": "la", "柬埔寨": "kh", "缅甸": "mm", "泰国": "th",
+  "马来西亚": "my", "新加坡": "sg", "文莱": "bn", "菲律宾": "ph",
+  "印度尼西亚": "id", "印尼": "id",
+  "哈萨克斯坦": "kz", "吉尔吉斯斯坦": "kg", "塔吉克斯坦": "tj",
+  "阿塞拜疆": "az", "亚美尼亚": "am",
+  "澳大利亚": "au", "新西兰": "nz", "斐济": "fj", "巴布亚新几内亚": "pg",
+  "汤加": "to", "帕劳": "pw", "瑙鲁": "nr",
+  "加拿大": "ca", "加（拿大）": "ca", "墨西哥": "mx", "古巴": "cu", "巴西": "br",
+  "阿根廷": "ar", "智利": "cl", "哥伦比亚": "co", "委内瑞拉": "ve", "秘鲁": "pe",
+  "玻利维亚": "bo", "巴拿马": "pa", "海地": "ht", "牙买加": "jm", "巴巴多斯": "bb",
+  "洪都拉斯": "hn",
+  "意大利": "it", "西班牙": "es", "波兰": "pl", "丹麦": "dk", "挪威": "no",
+  "瑞典": "se", "芬兰": "fi", "荷兰": "nl", "比利时": "be", "瑞士": "ch",
+  "奥地利": "at", "爱尔兰": "ie", "希腊": "gr", "罗马尼亚": "ro", "保加利亚": "bg",
+  "匈牙利": "hu", "捷克": "cz", "斯洛伐克": "sk", "斯洛文尼亚": "si",
+  "克罗地亚": "hr", "立陶宛": "lt", "拉脱维亚": "lv", "爱沙尼亚": "ee",
+  "摩尔多瓦": "md", "白俄罗斯": "by",
+  "苏丹": "sd", "南苏丹": "ss", "利比亚": "ly", "阿尔及利亚": "dz", "摩洛哥": "ma",
+  "埃塞俄比亚": "et", "肯尼亚": "ke", "尼日利亚": "ng", "尼日尔": "ne", "乍得": "td",
+  "喀麦隆": "cm", "安哥拉": "ao", "南非": "za", "索马里": "so", "吉布提": "dj",
+  "马里": "ml", "塞内加尔": "sn", "几内亚": "gn", "利比里亚": "lr", "多哥": "tg",
+  "冈比亚": "gm", "科特迪瓦": "ci", "赤道几内亚": "gq", "刚果（金）": "cd",
+  "香港": "hk", "澳门": "mo",
+};
+
+function flagCode(id) {
+  const n = nodes.get(id);
+  return FLAG[(n && n.name) || id] || "";
+}
+
+function layoutNetGlyph(grp, n) {
+  const halo = grp.querySelector(".ehalo");
+  const disc = grp.querySelector(".edisc");
+  const ring = grp.querySelector(".ering");
+  const lab = grp.querySelector(".elabel");
+  const d = n.r * 2;
+  if (halo) {
+    halo.setAttribute("cx", n.x);
+    halo.setAttribute("cy", n.y);
+    halo.setAttribute("r", n.r * 1.45);
+  }
+  if (disc) {
+    if (disc.localName === "image") {
+      disc.setAttribute("x", n.x - n.r);
+      disc.setAttribute("y", n.y - n.r);
+      disc.setAttribute("width", d);
+      disc.setAttribute("height", d);
+    } else {
+      disc.setAttribute("cx", n.x);
+      disc.setAttribute("cy", n.y);
+      disc.setAttribute("r", n.r);
+    }
+  }
+  if (ring) {
+    ring.setAttribute("cx", n.x);
+    ring.setAttribute("cy", n.y);
+    ring.setAttribute("r", n.r - 0.4);
+    ring.setAttribute("stroke", n.id === netSel ? "#ffd98a" : "rgba(255,255,255,.78)");
+    ring.setAttribute("stroke-width", n.id === netSel ? 2.2 : 1.15);
+  }
+  if (lab) {
+    lab.setAttribute("x", n.x);
+    lab.setAttribute("y", n.y + n.r + 14);
+  }
+}
+
 /** 用 SVG 重建整张图。节点少（十几个），重建成本可接受。 */
 function renderNet() {
   const svg = document.getElementById("netsvg");
@@ -1250,7 +1749,7 @@ function renderNet() {
     if (!p || !q) continue;
     const isHot = !focus || (l.a === focus || l.b === focus);
     const w = 1 + (l.n / maxN) * 7;
-    const col = l.kind === "对抗" ? "#cf6b76" : l.kind === "合作" ? "#5fb3a1" : "#7c8593";
+    const col = netColor(l.kind);
     const dx = q.x - p.x, dy = q.y - p.y;
     const len = Math.hypot(dx, dy) || 1;
     const bend = 0.09 * (1 - l.n / maxN) + 0.03;
@@ -1292,53 +1791,53 @@ function renderNet() {
   for (const n of netNodes) {
     const isHot = !focus || hotSet.has(n.id);
     let grp = prevGrp.get(n.id);
-    let halo, circle, lab;
+    let lab;
 
-    if (grp) {
-      // 复用已有元素，只改位置与状态
-      halo = grp.querySelector(".ehalo");
-      circle = grp.querySelector("circle:not(.ehalo)");
-      lab = grp.querySelector(".elabel");
-    } else {
+    if (!grp) {
       grp = document.createElementNS(SVG_NS, "g");
       grp.setAttribute("data-id", n.id);
 
-      halo = document.createElementNS(SVG_NS, "circle");
+      const halo = document.createElementNS(SVG_NS, "circle");
       halo.setAttribute("class", "ehalo");
       grp.appendChild(halo);
 
-      circle = document.createElementNS(SVG_NS, "circle");
-      circle.setAttribute("fill", "url(#nodeFill)");
-      grp.appendChild(circle);
+      const code = flagCode(n.id);
+      const disc = document.createElementNS(SVG_NS, code ? "image" : "circle");
+      disc.setAttribute("class", code ? "edisc eflag" : "edisc");
+      if (code) {
+        disc.setAttribute("href", `flags/${code}.svg`);
+        disc.setAttributeNS("http://www.w3.org/1999/xlink", "href", `flags/${code}.svg`);
+        disc.setAttribute("preserveAspectRatio", "xMidYMid slice");
+      } else {
+        disc.setAttribute("fill", "url(#nodeFill)");
+      }
+      grp.appendChild(disc);
+
+      const ring = document.createElementNS(SVG_NS, "circle");
+      ring.setAttribute("class", "ering");
+      ring.setAttribute("fill", "transparent");
+      grp.appendChild(ring);
 
       lab = document.createElementNS(SVG_NS, "text");
       lab.setAttribute("class", "elabel");
       grp.appendChild(lab);
 
-      // 事件只绑一次
       attachNodeEvents(grp, n);
       g.appendChild(grp);
+    } else {
+      lab = grp.querySelector(".elabel");
     }
 
-    // class 两个分支都要设，拖动和悬停高亮都靠它
     grp.setAttribute("class", "enode" + (isHot ? " hot" : ""));
     grp.style.cursor = "grab";
+    layoutNetGlyph(grp, n);
+    if (lab) {
+      lab.setAttribute("opacity", isHot ? 1 : 0.3);
+      lab.textContent = shortName(n.id);
+    }
+    const halo = grp.querySelector(".ehalo");
+    if (halo) halo.setAttribute("opacity", isHot ? 1 : 0.25);
 
-    halo.setAttribute("cx", n.x); halo.setAttribute("cy", n.y);
-    halo.setAttribute("r", n.r * 1.5);
-    halo.setAttribute("opacity", isHot ? 1 : 0.25);
-
-    circle.setAttribute("cx", n.x); circle.setAttribute("cy", n.y);
-    circle.setAttribute("r", n.r);
-    circle.setAttribute("stroke", n.id === netSel ? "#ffd98a" : "rgba(255,255,255,.28)");
-    circle.setAttribute("stroke-width", n.id === netSel ? 2.4 : 1.3);
-
-    lab.setAttribute("x", n.x);
-    lab.setAttribute("y", n.y + n.r + 15);
-    lab.setAttribute("opacity", isHot ? 1 : 0.3);
-    lab.textContent = shortName(n.id);
-
-    // 保证在边之后绘制（边的元素在前面）
     g.appendChild(grp);
   }
 
@@ -1390,14 +1889,7 @@ function moveNodeVisual(n) {
   const svg = document.getElementById("netsvg");
   if (!svg) return;
   const grp = svg.querySelector(`.enode[data-id="${CSS.escape(n.id)}"]`);
-  if (grp) {
-    const halo = grp.querySelector(".ehalo");
-    const circle = grp.querySelector("circle:not(.ehalo)");
-    const lab = grp.querySelector(".elabel");
-    if (halo) { halo.setAttribute("cx", n.x); halo.setAttribute("cy", n.y); }
-    if (circle) { circle.setAttribute("cx", n.x); circle.setAttribute("cy", n.y); }
-    if (lab) { lab.setAttribute("x", n.x); lab.setAttribute("y", n.y + n.r + 15); }
-  }
+  if (grp) layoutNetGlyph(grp, n);
   // 重画与该节点相连的边
   const index = new Map(netNodes.map(x => [x.id, x]));
   svg.querySelectorAll("path.edge").forEach(path => {
@@ -1434,12 +1926,12 @@ function showTip(n, ev) {
   const rel = netLinks.filter(l => l.a === n.id || l.b === n.id)
     .sort((x, y) => y.n - x.n).slice(0, 5);
   let html = `<b>${esc(shortName(n.id))}</b>`;
-  html += `<div class="tl">关联 ${rel.length} 方 · 合计 ${n.deg} 次</div>`;
+  html += `<div class="tl">列出关系最密的 ${rel.length} 方 · 全部合计 ${n.deg} 次</div>`;
   for (const l of rel) {
     const other = l.a === n.id ? l.b : l.a;
-    const col = l.kind === "对抗" ? "#e08b95" : l.kind === "合作" ? "#7fcebd" : "#9aa3b0";
     html += `<div class="tr"><span>${esc(shortName(other))}</span>`
-      + `<span style="color:${col}">${l.n}</span></div>`;
+      + `<span style="color:${netColor(l.kind)}">${l.kind} ${l.n}</span></div>`;
+    html += `<div class="tl">对打 ${l.opposed} · 协同 ${l.same} · 合作 ${l.coop}</div>`;
   }
   tip.innerHTML = html;
   tip.style.display = "block";
@@ -1527,7 +2019,7 @@ document.getElementById("netMode").onchange = buildNet;
 window.addEventListener("resize", () => { fitNetView(); layoutTlBars(); });
 
 // ---------- 视图 2：时间轴 ----------
-const TL_ORDER = ["对抗", "部署", "合作", "表态", "灾伤", "治理", "其他"];
+const TL_ORDER = ["对抗", "部署", "合作", "表态", "灾伤", "治理", "军备", "其他"];
 let tlByDay = new Map();
 let tlMax = 1;
 let tlType = "";
@@ -1783,9 +2275,872 @@ function esc(s) {
     .replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 }
 
+// ---------- 视图：军事态势 ----------
+// 上方地图画跨国连线，下方左表列明细（含投送的兵力/装备），右侧是选中项的月度分布。
+// 地图复用世界地图那套投影与国名映射，只是数据源换成部署/打击聚合结果。
+let sitrepSel = null;
+let sitrepWeek = "";
+let sitrepTimer = null;
+let sitrepView = { x: 0, y: 0, k: 1 };
+let sitrepViewReady = false;
+let sitrepDrag = null;
+let sitrepScene = null;
+
+function applySitrepView() {
+  if (!sitrepScene) return;
+  clampMapY(sitrepView, sitrepScene.mapTop, sitrepScene.mapH, sitrepScene.viewH);
+  wrapMapX(sitrepView, sitrepScene.worldW, sitrepScene.viewW);
+  sitrepScene.root.setAttribute("transform", `translate(${sitrepView.x},${sitrepView.y}) scale(${sitrepView.k})`);
+  applyScaledPins(sitrepScene.root, sitrepView.k);
+}
+
+// 区域（中东、南海等）不在 GeoJSON 里，单独给坐标，否则连线画不出来
+const REGION_LL = {
+  "中东": [45, 29], "红海": [39, 18], "南海": [114, 14], "东海": [125, 29],
+  "台海": [119.5, 24.5], "西太平洋": [145, 20], "太平洋": [-160, 10],
+  "地中海": [18, 35], "黑海": [34, 43], "波罗的海": [19, 57],
+  "北极": [0, 82], "大西洋": [-30, 25], "印度洋": [75, -15],
+  "加勒比海": [-75, 15], "朝鲜半岛": [127, 38], "巴尔干": [21, 43],
+  "萨赫勒": [10, 15], "非洲之角": [48, 8], "中亚": [68, 43],
+  "东南亚": [105, 10], "欧洲": [15, 50], "东欧": [25, 50],
+  "北欧": [15, 62], "亚太": [130, 20], "印太": [100, 5],
+  "白令海": [-178, 58], "阿拉伯海": [63, 15], "日本海": [135, 40],
+  "黄海": [123, 35], "巴伦支海": [40, 72], "北海": [3, 56],
+  "亚丁湾": [47.6, 12.6],
+};
+
+// 手写中心表没有、但底图上有国土的国家。中心在底图加载后按最大一块陆地计算。
+const GEO_CN = {
+  "德国": "Germany", "丹麦": "Denmark", "瑞典": "Sweden", "挪威": "Norway",
+  "芬兰": "Finland", "荷兰": "Netherlands", "比利时": "Belgium", "卢森堡": "Luxembourg",
+  "西班牙": "Spain", "葡萄牙": "Portugal", "奥地利": "Austria", "爱尔兰": "Ireland",
+  "冰岛": "Iceland", "罗马尼亚": "Romania", "保加利亚": "Bulgaria", "匈牙利": "Hungary",
+  "捷克": "Czech Republic", "斯洛伐克": "Slovakia", "斯洛文尼亚": "Slovenia",
+  "立陶宛": "Lithuania", "拉脱维亚": "Latvia", "爱沙尼亚": "Estonia",
+  "白俄罗斯": "Belarus", "摩尔多瓦": "Moldova", "塞浦路斯": "Cyprus",
+  "阿尔巴尼亚": "Albania", "塞尔维亚": "Republic of Serbia",
+  "波黑": "Bosnia and Herzegovina", "北马其顿": "Macedonia", "黑山": "Montenegro",
+  "马来西亚": "Malaysia", "文莱": "Brunei", "越南": "Vietnam", "老挝": "Laos",
+  "缅甸": "Myanmar", "印度尼西亚": "Indonesia", "印尼": "Indonesia",
+  "孟加拉国": "Bangladesh", "尼泊尔": "Nepal", "不丹": "Bhutan",
+  "哈萨克斯坦": "Kazakhstan", "吉尔吉斯斯坦": "Kyrgyzstan", "塔吉克斯坦": "Tajikistan",
+  "乌兹别克斯坦": "Uzbekistan", "土库曼斯坦": "Turkmenistan",
+  "阿塞拜疆": "Azerbaijan", "亚美尼亚": "Armenia", "格鲁吉亚": "Georgia",
+  "阿曼": "Oman", "埃及": "Egypt", "利比亚": "Libya", "阿尔及利亚": "Algeria",
+  "摩洛哥": "Morocco", "突尼斯": "Tunisia", "埃塞俄比亚": "Ethiopia",
+  "肯尼亚": "Kenya", "索马里": "Somalia", "吉布提": "Djibouti", "厄立特里亚": "Eritrea",
+  "南苏丹": "South Sudan", "乍得": "Chad", "尼日尔": "Niger",
+  "喀麦隆": "Cameroon", "安哥拉": "Angola", "南非": "South Africa", "纳米比亚": "Namibia",
+  "塞内加尔": "Senegal", "几内亚": "Guinea", "利比里亚": "Liberia", "多哥": "Togo",
+  "冈比亚": "Gambia", "科特迪瓦": "Ivory Coast", "赤道几内亚": "Equatorial Guinea",
+  "刚果（金）": "Democratic Republic of the Congo", "刚果（布）": "Republic of the Congo",
+  "坦桑尼亚": "United Republic of Tanzania", "乌干达": "Uganda", "卢旺达": "Rwanda",
+  "马达加斯加": "Madagascar", "莫桑比克": "Mozambique", "赞比亚": "Zambia", "津巴布韦": "Zimbabwe",
+  "巴西": "Brazil", "墨西哥": "Mexico", "古巴": "Cuba", "智利": "Chile",
+  "哥伦比亚": "Colombia", "秘鲁": "Peru", "玻利维亚": "Bolivia",
+  "厄瓜多尔": "Ecuador", "巴拉圭": "Paraguay", "乌拉圭": "Uruguay",
+  "海地": "Haiti", "牙买加": "Jamaica", "洪都拉斯": "Honduras",
+  "危地马拉": "Guatemala", "尼加拉瓜": "Nicaragua", "哥斯达黎加": "Costa Rica",
+  "新西兰": "New Zealand", "巴布亚新几内亚": "Papua New Guinea", "台湾": "Taiwan",
+};
+let GEO_LL = {};
+const GEO_EN2CN = {};
+
+function ringCentroid(ring) {
+  let a = 0, cx = 0, cy = 0;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const x0 = ring[j][0], y0 = ring[j][1], x1 = ring[i][0], y1 = ring[i][1];
+    const cross = x0 * y1 - x1 * y0;
+    a += cross;
+    cx += (x0 + x1) * cross;
+    cy += (y0 + y1) * cross;
+  }
+  if (Math.abs(a) < 1e-8) return null;
+  return [cx / (3 * a), cy / (3 * a), Math.abs(a)];
+}
+
+function featureCentroid(geom) {
+  if (!geom) return null;
+  const polys = geom.type === "Polygon" ? [geom.coordinates]
+    : geom.type === "MultiPolygon" ? geom.coordinates : [];
+  let best = null;
+  for (const poly of polys) {
+    const ring = poly && poly[0];
+    if (!ring || ring.length < 4) continue;
+    const lons = ring.map(p => p[0]);
+    const span = Math.max(...lons) - Math.min(...lons);
+    const pts = span > 180 ? ring.map(p => [p[0] < 0 ? p[0] + 360 : p[0], p[1]]) : ring;
+    const c = ringCentroid(pts);
+    if (c && (!best || c[2] > best[2])) best = c;
+  }
+  if (!best) return null;
+  let lon = best[0];
+  if (lon > 180) lon -= 360;
+  if (lon < -180) lon += 360;
+  return [Math.round(lon * 100) / 100, Math.round(best[1] * 100) / 100];
+}
+
+function buildCountryCentroids() {
+  GEO_LL = {};
+  if (!mapGeo) return;
+  const byEn = {};
+  for (const f of mapGeo.features) {
+    const c = featureCentroid(f.geometry);
+    if (c) byEn[f.properties.name] = c;
+  }
+  for (const [cn, en] of Object.entries(GEO_CN)) {
+    if (byEn[en] && !CN_LL[cn]) GEO_LL[cn] = byEn[en];
+    if (en && !EN2CN[en] && !GEO_EN2CN[en]) GEO_EN2CN[en] = cn;
+  }
+}
+
+function sitrepData(mode) {
+  return mode === "strike" ? STRIKE : DEPLOY;
+}
+
+/** 名 -> 经纬度。具体地点优先，其次手写国家中心，再其次区域，最后用底图多边形中心。 */
+function sitrepLL(name) {
+  return PLACE_LL[name] || CN_LL[name] || REGION_LL[name] || GEO_LL[name] || null;
+}
+
+/** 国土着色用所属国家。地点本身就是一块陆地时，用地点名。 */
+function sitrepLand(name, parent) {
+  if (parent) return parent;
+  return (CN_LL[name] || GEO_LL[name]) ? name : "";
+}
+
+function edgeWeeks(e) {
+  return (e && e.weeks) || {};
+}
+
+function addDays(iso, n) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + n));
+  const p = (x) => String(x).padStart(2, "0");
+  return `${dt.getUTCFullYear()}-${p(dt.getUTCMonth() + 1)}-${p(dt.getUTCDate())}`;
+}
+
+function weekLabel(monday) {
+  const [y, m, d] = monday.split("-").map(Number);
+  const start = new Date(Date.UTC(y, m - 1, d));
+  const end = new Date(Date.UTC(y, m - 1, d + 6));
+  const a = `${start.getUTCMonth() + 1}月${start.getUTCDate()}日`;
+  const b = start.getUTCMonth() === end.getUTCMonth()
+    ? `${end.getUTCDate()}日` : `${end.getUTCMonth() + 1}月${end.getUTCDate()}日`;
+  return `${a}–${b}`;
+}
+
+function sitrepWeekAxis() {
+  let min = "", max = "";
+  for (const src of [DEPLOY, STRIKE]) {
+    for (const e of (src && src.edges) || []) {
+      for (const k of Object.keys(edgeWeeks(e))) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) continue;
+        if (!min || k < min) min = k;
+        if (k > max) max = k;
+      }
+    }
+  }
+  if (!min) return [];
+  const out = [];
+  for (let cur = min; cur <= max; cur = addDays(cur, 7)) out.push(cur);
+  return out;
+}
+
+function sitrepEdges(mode) {
+  const all = ((sitrepData(mode) || {}).edges) || [];
+  if (!sitrepWeek) return all;
+  return all.map(e => {
+    const n = edgeWeeks(e)[sitrepWeek] || 0;
+    return n > 0 ? { ...e, n } : null;
+  }).filter(Boolean).sort((a, b) => b.n - a.n);
+}
+
+function forceKind(name) {
+  const rules = [
+    ["air", /防空系统|防空导弹|铁穹|铁束|拦截系统/],
+    ["tank", /坦克|装甲车|步战车|榴弹炮|火炮/],
+    ["ship", /航空母舰|航母|驱逐|护卫|巡洋|潜艇|登陆舰|军舰|舰艇|战舰|攻击舰|舰队|护航|战斗舰|猎雷舰/],
+    ["plane", /战斗机|直升机|无人机|轰炸机|预警机|运输机|加油机|侦察机|歼击|战机|飞机|鱼鹰|反潜机|巡逻机|表演机|B-1/],
+    ["missile", /核武|核炸弹|战术核|堤丰|导弹/],
+  ];
+  for (const [kind, re] of rules) if (re.test(name)) return kind;
+  return "";
+}
+
+function shortForce(name) {
+  const rules = [
+    [/航空母舰|航母/, "航母"], [/驱逐/, "驱逐舰"], [/护卫/, "护卫舰"], [/潜艇/, "潜艇"],
+    [/无人机/, "无人机"], [/直升机/, "直升机"], [/轰炸机/, "轰炸机"], [/加油机/, "加油机"],
+    [/运输机|鱼鹰/, "运输机"], [/战斗机|战机/, "战斗机"], [/飞机|反潜机|巡逻机/, "飞机"], [/舰队|护航/, "舰队"],
+    [/防空系统|防空导弹|铁穹|铁束|拦截系统/, "防空"],
+    [/坦克|装甲车|步战车|火炮|榴弹炮/, "坦克"],
+    [/核武|核炸弹|战术核/, "核武器"], [/堤丰|导弹/, "导弹"],
+  ];
+  for (const [re, lab] of rules) if (re.test(name)) return lab;
+  return name.length > 8 ? name.slice(0, 8) + "…" : name;
+}
+
+function forceChips(forces) {
+  const agg = [];
+  const index = new Map();
+  for (const f of forces || []) {
+    const label = shortForce(f.name);
+    const kind = forceKind(f.name);
+    const key = kind + "|" + label;
+    if (index.has(key)) index.get(key).n += f.n;
+    else {
+      const item = { label, kind, n: f.n, title: f.name };
+      index.set(key, item);
+      agg.push(item);
+    }
+  }
+  agg.sort((a, b) => b.n - a.n);
+  const chips = agg.slice(0, 4).map(x =>
+    `<span class="sit-chip ${x.kind}" title="${esc(x.title)}">${esc(x.label)}${x.n > 1 ? ` ×${x.n}` : ""}</span>`
+  ).join("");
+  const more = agg.length > 4 ? `<span class="sit-more">等 ${agg.length} 种</span>` : "";
+  return chips + more;
+}
+
+function stopSitrepPlay() {
+  if (sitrepTimer) clearInterval(sitrepTimer);
+  sitrepTimer = null;
+  const btn = document.getElementById("sitrepPlay");
+  if (btn) { btn.textContent = "播放"; btn.classList.remove("on"); }
+}
+
+function applySitrepFrame() {
+  const mode = document.getElementById("sitrepMode").value;
+  renderSitrepPanel();
+  drawSitrepMap(mode);
+  paintSitrepTime();
+}
+
+function buildSitrep() {
+  applySitrepFrame();
+}
+
+function renderSitrepPanel() {
+  const mode = document.getElementById("sitrepMode").value;
+  const d = sitrepData(mode);
+  const body = document.getElementById("sitrepBody");
+  const stat = document.getElementById("sitrepStat");
+  if (!d || !d.edges || !d.edges.length) {
+    body.innerHTML = '<div class="empty">暂无该视图数据，请先运行 extract.deploy_view 或 extract.strike_view</div>';
+    stat.textContent = "";
+    return;
+  }
+  const s = d.stats || {};
+  const shown = sitrepEdges(mode);
+  const known = (d.edges || []).some(e => sitrepSel && sitrepSel.mode === mode
+    && e.from === sitrepSel.from && e.to === sitrepSel.to);
+  if (!known) {
+    const pick = shown[0] || d.edges[0];
+    sitrepSel = pick ? { mode, from: pick.from, to: pick.to, key: `${pick.from}→${pick.to}` } : null;
+  }
+  if (!sitrepWeek) {
+    stat.textContent = `${s.edges} 组关系 · 覆盖 ${s.docs} 篇 · 窗口 ${s.window || "—"}`;
+  } else {
+    const n = shown.reduce((a, e) => a + e.n, 0);
+    stat.textContent = `${weekLabel(sitrepWeek)} · ${shown.length} 组 · ${n} 次`;
+  }
+
+  const rows = shown.slice(0, 40);
+  const max = rows.length ? rows[0].n : 1;
+  const barColor = mode === "strike" ? "#cf6b76" : "#6fa8dc";
+
+  const list = rows.map(e => {
+    const w = Math.max(2, Math.round(e.n / max * 100));
+    const on = sitrepSel && e.from === sitrepSel.from && e.to === sitrepSel.to;
+    const span = !sitrepWeek && e.first ? `<span class="arg">${e.first.slice(0, 10)} ~ ${e.last.slice(0, 10)}</span>` : "";
+    const fs = forceChips(e.forces);
+    return `<div class="sit-row${on ? " on" : ""}" data-from="${esc(e.from)}" data-to="${esc(e.to)}">
+      <div class="sit-main">
+        <span class="sit-route">${esc(e.from)} <span style="color:#8b97a6">→</span> ${esc(e.to)}</span>
+        <div class="sit-bar"><i style="width:${w}%;background:${barColor}"></i></div>
+        <span class="sit-n">${e.n}</span>
+      </div>
+      ${fs ? `<div class="sit-eq">${fs}</div>` : ""}
+      ${span ? `<div style="margin-top:3px">${span}</div>` : ""}
+    </div>`;
+  }).join("");
+
+  const keep = body.scrollTop;
+  const empty = sitrepWeek
+    ? `${weekLabel(sitrepWeek)} 没有可画的跨国记录。没有具体日期的报道只出现在全年里。`
+    : "暂无该视图数据";
+  body.innerHTML = `<div id="sitrepList">${list || `<div class="empty">${empty}</div>`}</div>`;
+  body.scrollTop = keep;
+
+  body.querySelectorAll(".sit-row").forEach(el => {
+    el.onclick = () => {
+      stopSitrepPlay();
+      body.querySelectorAll(".sit-row").forEach(x => x.classList.remove("on"));
+      el.classList.add("on");
+      const mode2 = document.getElementById("sitrepMode").value;
+      sitrepSel = { mode: mode2, from: el.dataset.from, to: el.dataset.to,
+                    key: `${el.dataset.from}→${el.dataset.to}` };
+      drawSitrepMap(mode2);
+    };
+  });
+}
+
+/** 二次曲线在终点前收住，箭头接在切线方向上。bend 是法向偏移，单位为地图像素。 */
+/** side 决定往哪一侧弯，按西到东的法向取，来回两条不会叠在同一条线上。
+ *  线停在距终点 gap 像素处，箭头才落在目的地旁边，而不是弧线中段。 */
+function sitrepArcGeom(x1, y1, x2, y2, side, bulge, gap) {
+  const west = x1 <= x2;
+  const dx = west ? x2 - x1 : x1 - x2;
+  const dy = west ? y2 - y1 : y1 - y2;
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len, ny = dx / len;
+  const cx = (x1 + x2) / 2 + nx * side * bulge;
+  const cy = (y1 + y2) / 2 + ny * side * bulge;
+  const at = (t) => {
+    const m = 1 - t;
+    return [
+      m * m * x1 + 2 * m * t * cx + t * t * x2,
+      m * m * y1 + 2 * m * t * cy + t * t * y2,
+      2 * m * (cx - x1) + 2 * t * (x2 - cx),
+      2 * m * (cy - y1) + 2 * t * (y2 - cy),
+    ];
+  };
+  let lo = 0.2, hi = 0.995;
+  for (let i = 0; i < 14; i++) {
+    const mid = (lo + hi) / 2;
+    const [x, y] = at(mid);
+    if (Math.hypot(x2 - x, y2 - y) > gap) lo = mid;
+    else hi = mid;
+  }
+  const [ax, ay, tx, ty] = at((lo + hi) / 2);
+  const tl = Math.hypot(tx, ty) || 1;
+  return {
+    d: `M${x1.toFixed(1)},${y1.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${ax.toFixed(1)},${ay.toFixed(1)}`,
+    ax, ay, ux: tx / tl, uy: ty / tl,
+  };
+}
+
+function sitrepArrowHead(parent, ax, ay, ux, uy, size, fill, stroke) {
+  const px = -uy, py = ux;
+  const tipx = ax + ux * size * 0.02;
+  const tipy = ay + uy * size * 0.02;
+  const pts = [
+    [tipx + ux * size, tipy + uy * size],
+    [tipx + px * size * 0.48, tipy + py * size * 0.48],
+    [tipx - ux * size * 0.22, tipy - uy * size * 0.22],
+    [tipx - px * size * 0.48, tipy - py * size * 0.48],
+  ];
+  const pin = svgNode("g", {
+    "data-pin": "1", "data-x": ax.toFixed(2), "data-y": ay.toFixed(2),
+  });
+  pin.appendChild(svgNode("polygon", {
+    points: pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" "),
+    fill, stroke, "stroke-width": Math.max(0.8, size * 0.09).toFixed(2),
+    "stroke-linejoin": "round", "pointer-events": "none",
+  }));
+  parent.appendChild(pin);
+}
+
+function sitrepTip(wrap, ev, html) {
+  const tip = document.getElementById("sitrepTip");
+  if (!tip) return;
+  tip.innerHTML = html;
+  tip.style.display = "block";
+  const wr = wrap.getBoundingClientRect();
+  tip.style.left = Math.min(ev.clientX - wr.left + 14, wr.width - 230) + "px";
+  tip.style.top = Math.max(4, ev.clientY - wr.top - 10) + "px";
+}
+
+function hideSitrepTip() {
+  const tip = document.getElementById("sitrepTip");
+  if (tip) tip.style.display = "none";
+}
+
+/** 墨卡托，纬度裁到 ±75°。高度按投影比例，不再把 180° 纬度挤进一条扁带。 */
+const SITREP_MERC_MAX = Math.log(Math.tan(Math.PI / 4 + 75 * Math.PI / 360));
+
+function sitrepProject(lon, lat, W, H) {
+  const x = (lon + 180) / 360 * W;
+  const clamped = Math.max(-75, Math.min(75, lat)) * Math.PI / 180;
+  const my = Math.log(Math.tan(Math.PI / 4 + clamped / 2));
+  const y = (SITREP_MERC_MAX - my) / (2 * SITREP_MERC_MAX) * H;
+  return [x, y];
+}
+
+function sitrepMapHeight(W) {
+  return W * SITREP_MERC_MAX / Math.PI;
+}
+
+function sitrepForceKinds(forces) {
+  const kinds = { plane: false, ship: false, air: false, missile: false, tank: false };
+  for (const f of forces || []) {
+    const k = forceKind(f.name || "");
+    if (k) kinds[k] = true;
+  }
+  return kinds;
+}
+
+/** 装备标识朝前进方向。外层用 data-pin，缩放时保持屏幕大小。 */
+function sitrepGlyph(parent, x, y, ux, uy, kind, color) {
+  const ang = Math.atan2(uy, ux) * 180 / Math.PI;
+  const pin = svgNode("g", {
+    "data-pin": "1", "data-x": x.toFixed(2), "data-y": y.toFixed(2),
+    "pointer-events": "none",
+  });
+  const g = svgNode("g", {
+    transform: `translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${ang.toFixed(1)})`,
+  });
+  g.appendChild(svgNode("circle", {
+    cx: 0, cy: 0, r: 9, fill: "#0c1824", stroke: color, "stroke-width": 1.15,
+  }));
+  const ink = (d, filled) => g.appendChild(svgNode("path", {
+    d, fill: filled ? color : "none", stroke: color,
+    "stroke-width": filled ? 0 : 1.25,
+    "stroke-linejoin": "round", "stroke-linecap": "round",
+  }));
+  if (kind === "plane") ink("M8,0 L-6,5.2 L-2.4,0 L-6,-5.2 Z", true);
+  else if (kind === "ship") {
+    ink("M-6,3.2 L-3.2,-2 L5,-2 L7.2,3.2 Z", true);
+    ink("M0,-2 L0,-6.2", false);
+  }
+  else if (kind === "air") ink("M-1.2,-5.6 Q6.8,0 -1.2,5.6 M-1.2,0 H-6 M-6,-3.2 V3.2", false);
+  else if (kind === "missile") {
+    ink("M7.2,0 L2.2,1.7 L-4.4,1.15 L-4.4,-1.15 L2.2,-1.7 Z", true);
+    ink("M-4.4,1.15 L-7.4,3.5 M-4.4,-1.15 L-7.4,-3.5", false);
+  } else if (kind === "tank") ink("M-6.2,3.4 H5.6 M-5.2,3.4 V0.4 H4.4 V3.4 M-1.8,0.4 H2.2 V-2.8 H-1.8 Z M2.2,-1.4 H6.8", false);
+  pin.appendChild(g);
+  parent.appendChild(pin);
+}
+function paintSitrepLand(mode, edges) {
+  if (!sitrepScene) return;
+  const involve = new Map();
+  for (const e of edges) {
+    const a = sitrepLand(e.from, e.from_country);
+    const b = sitrepLand(e.to, e.to_country);
+    if (a) involve.set(a, (involve.get(a) || 0) + e.n);
+    if (b) involve.set(b, (involve.get(b) || 0) + e.n);
+  }
+  const maxV = Math.max(1, ...involve.values(), 1);
+  const strike = mode === "strike";
+  sitrepScene.root.querySelectorAll(".mcountry").forEach(path => {
+    const v = involve.get(path.dataset.cn || "") || 0;
+    path.dataset.n = String(v);
+    if (!v) {
+      path.setAttribute("fill", "#5c7084");
+      path.setAttribute("stroke", "#24384a");
+      path.setAttribute("stroke-width", "0.85");
+    } else {
+      const u = Math.sqrt(Math.min(1, v / maxV));
+      const fill = strike
+        ? `rgb(${Math.round(132 + 112 * u)},${Math.round(58 + 18 * (1 - u))},${Math.round(66 + 12 * (1 - u))})`
+        : `rgb(${Math.round(42 + 24 * u)},${Math.round(104 + 78 * u)},${Math.round(138 + 78 * u)})`;
+      path.setAttribute("fill", fill);
+      path.setAttribute("stroke", strike ? "#f0c4ca" : "#d5e9f8");
+      path.setAttribute("stroke-width", "0.7");
+    }
+  });
+}
+
+/** 地图：陆地按参与次数着色，箭头指向目的地或受击方。左右各接一幅，拖过边缘从另一侧绕回。 */
+function drawSitrepMap(mode) {
+  const svg = document.getElementById("sitrepSvg");
+  const wrap = document.getElementById("sitrepMapWrap");
+  if (!svg || !wrap || !mapGeo) return;
+  const edges = sitrepEdges(mode);
+  const W = svg.clientWidth || wrap.clientWidth;
+  const H = svg.clientHeight;
+  if (!W || !H) return;
+  const mapH = sitrepMapHeight(W);
+  const offY = (H - mapH) / 2;
+  if (!sitrepViewReady) {
+    const [cx, cy] = sitrepProject(44, 32, W, mapH);
+    const k = 2.8;
+    sitrepView = { x: W / 2 - cx * k, y: H / 2 - (cy + offY) * k, k };
+    sitrepViewReady = true;
+  }
+  const landKey = `${W}x${mapH.toFixed(0)}:merc`;
+  const colorKey = `${mode}|${sitrepWeek}`;
+  const arcKey = `${colorKey}|${document.getElementById("sitrepArc").checked ? 1 : 0}|${sitrepSel ? sitrepSel.from + "→" + sitrepSel.to : ""}`;
+  const title = document.getElementById("sitrepMapTitle");
+  if (title) title.textContent = (mode === "strike" ? "打击网络" : "兵力投向") + " · " + (sitrepWeek ? weekLabel(sitrepWeek) : "全年");
+  const legend = document.getElementById("sitrepLegend");
+  if (legend) legend.classList.toggle("strike", mode === "strike");
+  if (sitrepScene && sitrepScene.landKey === landKey) {
+    if (sitrepScene.viewH !== H) {
+      sitrepScene.viewH = H;
+      sitrepScene.mapTop = offY;
+      sitrepScene.band.setAttribute("transform", `translate(0,${offY})`);
+    }
+    if (sitrepScene.colorKey !== colorKey) {
+      paintSitrepLand(mode, edges);
+      sitrepScene.colorKey = colorKey;
+    }
+    if (sitrepScene.arcKey !== arcKey) {
+      for (const layer of sitrepScene.arcLayers) {
+        while (layer.firstChild) layer.removeChild(layer.firstChild);
+        paintSitrepFlows(layer, mode, edges, W, mapH, wrap);
+      }
+      sitrepScene.arcKey = arcKey;
+    }
+    applySitrepView();
+    return;
+  }
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+  const g = document.createElementNS(SVG_NS, "g");
+  g.setAttribute("transform", `translate(${sitrepView.x},${sitrepView.y}) scale(${sitrepView.k})`);
+  paintOcean(svg, g, "oceanSitrep", H);
+  svg.appendChild(g);
+  const inner = document.createElementNS(SVG_NS, "g");
+  inner.setAttribute("transform", `translate(0,${offY})`);
+  g.appendChild(inner);
+  const tiles = [-W, 0, W].map(dx => {
+    const tile = document.createElementNS(SVG_NS, "g");
+    if (dx) tile.setAttribute("transform", `translate(${dx},0)`);
+    inner.appendChild(tile);
+    paintGraticule(tile, W, mapH, sitrepProject);
+    return tile;
+  });
+  const addToTiles = (make) => { for (const tile of tiles) tile.appendChild(make()); };
+
+  for (const f of mapGeo.features) {
+    const cn = EN2CN[f.properties.name] || GEO_EN2CN[f.properties.name] || "";
+    const dd = geoToPath(f.geometry, W, mapH, sitrepProject);
+    if (!dd) continue;
+    addToTiles(() => {
+      const path = svgNode("path", {
+        d: dd, class: "mcountry", "stroke-linejoin": "round",
+        "vector-effect": "non-scaling-stroke", fill: "#5c7084",
+      });
+      if (cn) {
+        path.dataset.cn = cn;
+        path.addEventListener("mousemove", ev => {
+          sitrepTip(wrap, ev, `<b>${esc(cn)}</b><div class="tl">相关 ${path.dataset.n || 0} 次</div>`);
+        });
+        path.addEventListener("mouseleave", hideSitrepTip);
+      }
+      return path;
+    });
+  }
+
+  const arcLayers = tiles.map(tile => {
+    const arcs = document.createElementNS(SVG_NS, "g");
+    tile.appendChild(arcs);
+    return arcs;
+  });
+  sitrepScene = {
+    landKey, colorKey: "", arcKey: "", root: g, arcLayers, band: inner,
+    worldW: W, viewW: W, mapTop: offY, mapH, viewH: H,
+  };
+  paintSitrepLand(mode, edges);
+  sitrepScene.colorKey = colorKey;
+  for (const layer of arcLayers) paintSitrepFlows(layer, mode, edges, W, mapH, wrap);
+  sitrepScene.arcKey = arcKey;
+  applySitrepView();
+}
+function paintSitrepFlows(layer, mode, edges, W, mapH, wrap) {
+  if (!document.getElementById("sitrepArc").checked) return;
+  const strike = mode === "strike";
+  const involve = new Map();
+  for (const e of edges) {
+    involve.set(e.from, (involve.get(e.from) || 0) + e.n);
+    involve.set(e.to, (involve.get(e.to) || 0) + e.n);
+  }
+  const drawable = edges.filter(e => sitrepLL(e.from) && sitrepLL(e.to));
+  const ranked = drawable.slice().sort((a, b) => b.n - a.n);
+  const show = ranked.slice(0, 8);
+  if (sitrepSel && sitrepSel.mode === mode) {
+    const sel = ranked.find(e => e.from === sitrepSel.from && e.to === sitrepSel.to);
+    if (sel && !show.includes(sel)) show.push(sel);
+  }
+  // 按次数从少到多画，粗线压在上面。不是时间顺序。
+  show.sort((a, b) => a.n - b.n);
+  const maxN = Math.max(1, ...show.map(e => e.n));
+  const dotNames = new Set();
+  const lines = document.createElementNS(SVG_NS, "g");
+  const marks = document.createElementNS(SVG_NS, "g");
+  layer.appendChild(lines);
+  layer.appendChild(marks);
+  const heads = [];
+
+  show.forEach((e, i) => {
+    const p = sitrepLL(e.from), q = sitrepLL(e.to);
+    const [x1, y1] = sitrepProject(p[0], p[1], W, mapH);
+    const [x2, y2] = sitrepProject(q[0], q[1], W, mapH);
+    const rawDx = x2 - x1;
+    const slen = Math.hypot(Math.abs(rawDx) > W / 2 ? Math.abs(rawDx) - W : rawDx, y2 - y1) || 1;
+    const side = e.from < e.to ? 1 : -1;
+    const lane = ((i % 5) - 2) * Math.max(3, Math.min(9, slen * 0.12));
+    const bulge = (slen < 36 ? Math.max(3, slen * 0.34)
+      : slen < 120 ? Math.max(8, slen * 0.2)
+      : Math.min(42, Math.max(14, slen * 0.1))) + lane;
+    const selected = sitrepSel && sitrepSel.mode === mode
+      && sitrepSel.from === e.from && sitrepSel.to === e.to;
+    const t = Math.sqrt(e.n / maxN);
+    const sw = (selected ? 2.4 : 0.9) + (selected ? t * 1.6 : t * 0.6);
+    const head = slen < 40 ? 9 : slen < 100 ? 12 : 16;
+    const col = selected ? "#ffe7a3" : (strike ? "#ffe0e4" : "#e7f4ff");
+    const glow = selected ? "#e6b84a" : (strike ? "#e4546a" : "#3f92c8");
+    const headFill = selected ? "#c9842a" : (strike ? "#c4374c" : "#1d6fa5");
+    const op = selected ? 1 : 0.28;
+    const segs = Math.abs(rawDx) > W / 2
+      ? [[x1, y1, x2 + (rawDx > 0 ? -W : W), y2, false],
+         [x1 - (rawDx > 0 ? -W : W), y1, x2, y2, true]]
+      : [[x1, y1, x2, y2, true]];
+    const fs = (e.forces || []).slice(0, 4).map(x => esc(x.name) + (x.n > 1 ? ` ×${x.n}` : "")).join("、");
+    const kinds = sitrepForceKinds(e.forces);
+    const html = `<b>${esc(e.from)} → ${esc(e.to)}</b><div class="tl">${e.n} 次</div>`
+      + (fs ? `<div class="tl">${fs}</div>` : "");
+    for (const [a, b, c, dd, withHead] of segs) {
+      const geom = sitrepArcGeom(a, b, c, dd, side, bulge, withHead ? head * 0.85 / (sitrepView.k || 1) : 1);
+      lines.appendChild(svgNode("path", {
+        d: geom.d, class: "sarc", fill: "none", stroke: glow,
+        "stroke-width": (sw * 2.3).toFixed(2),
+        "stroke-opacity": (op * 0.32).toFixed(2),
+        "stroke-linecap": "round", "pointer-events": "none",
+        "vector-effect": "non-scaling-stroke",
+      }));
+      const path = svgNode("path", {
+        d: geom.d, class: "sarc", fill: "none", stroke: col,
+        "stroke-width": sw.toFixed(2),
+        "stroke-opacity": op.toFixed(2),
+        "stroke-linecap": "round",
+        "vector-effect": "non-scaling-stroke",
+      });
+      path.style.cursor = "pointer";
+      path.addEventListener("mousemove", ev => sitrepTip(wrap, ev, html));
+      path.addEventListener("mouseleave", hideSitrepTip);
+      lines.appendChild(path);
+      if (selected) {
+        lines.appendChild(svgNode("path", {
+          d: geom.d, class: "sarc sarc-flow", fill: "none",
+          stroke: "#fff4d2",
+          "stroke-width": Math.max(1.3, sw * 0.45).toFixed(2),
+          "stroke-opacity": "0.95",
+          "stroke-linecap": "round", "pointer-events": "none",
+          "vector-effect": "non-scaling-stroke",
+        }));
+      }
+      if (withHead) heads.push({ geom, head, headFill, col, kinds, side, bulge, a, b, c, dd, selected, slen });
+    }
+    dotNames.add(e.from);
+    dotNames.add(e.to);
+  });
+
+  const dot = strike ? "#ffd0d6" : "#d7ecff";
+  for (const name of dotNames) {
+    const ll = sitrepLL(name);
+    const [x, y] = sitrepProject(ll[0], ll[1], W, mapH);
+    const pin = svgNode("g", { "data-pin": "1", "data-x": x.toFixed(2), "data-y": y.toFixed(2) });
+    const place = !!PLACE_LL[name];
+    pin.appendChild(svgNode("circle", {
+      cx: x, cy: y, r: place ? 5.6 : 4.2,
+      fill: "#0d1a26", stroke: place ? "#e2c27a" : dot, "stroke-width": place ? 1.7 : 1.4,
+    }));
+    pin.appendChild(svgNode("circle", { cx: x, cy: y, r: place ? 2 : 1.6, fill: place ? "#e2c27a" : dot }));
+    marks.appendChild(pin);
+  }
+
+  for (const item of heads) {
+    const { geom, head, headFill, col, kinds, selected, slen } = item;
+    if (selected && slen >= 80) {
+      const mid = sitrepArcPoint(item.a, item.b, item.c, item.dd, item.side, item.bulge, 0.58);
+      sitrepArrowHead(marks, mid.x, mid.y, mid.ux, mid.uy, Math.max(8, head * 0.55), headFill, col);
+    }
+    sitrepArrowHead(marks, geom.ax, geom.ay, geom.ux, geom.uy, head, headFill, col);
+    if (!selected) continue;
+    const shown = ["plane", "ship", "air", "missile", "tank"].filter(k => kinds[k]);
+    shown.forEach((kind, i) => {
+      const s = i - (shown.length - 1) / 2;
+      const x = geom.ax - geom.ux * (head + 16) - geom.uy * 18 * s;
+      const y = geom.ay - geom.uy * (head + 16) + geom.ux * 18 * s;
+      sitrepGlyph(marks, x, y, geom.ux, geom.uy, kind, col);
+    });
+  }
+
+  const placed = [];
+  const dirs = [[0, -14], [0, -32], [28, -6], [-28, -6], [0, 18], [24, -20], [-24, -20], [40, 8], [-40, 8], [0, -48], [52, -4], [-52, -4]];
+  const labels = [...dotNames].sort((a, b) => (involve.get(b) || 0) - (involve.get(a) || 0));
+  for (const name of labels) {
+    const ll = sitrepLL(name);
+    const [x, y] = sitrepProject(ll[0], ll[1], W, mapH);
+    const place = !!PLACE_LL[name];
+    const minGap = place ? 20 : 36;
+    let spot = null, best = 0;
+    for (const [dx, dy] of dirs) {
+      const px = x + dx, py = y + dy;
+      const near = placed.reduce((m, p) => Math.min(m, Math.hypot(p.x - px, p.y - py)), 1e9);
+      if (near > best) { best = near; spot = [px, py]; }
+      if (near >= minGap) break;
+    }
+    if (!spot || best < minGap) continue;
+    placed.push({ x: spot[0], y: spot[1] });
+    const pin = svgNode("g", {
+      "data-pin": "1", "data-x": spot[0].toFixed(2), "data-y": spot[1].toFixed(2),
+    });
+    const text = svgNode("text", {
+      x: spot[0].toFixed(1), y: spot[1].toFixed(1),
+      class: "slabel", "text-anchor": "middle",
+    });
+    text.textContent = name;
+    pin.appendChild(text);
+    marks.appendChild(pin);
+  }
+}
+
+function sitrepArcPoint(x1, y1, x2, y2, side, bulge, t) {
+  const west = x1 <= x2;
+  const dx = west ? x2 - x1 : x1 - x2;
+  const dy = west ? y2 - y1 : y1 - y2;
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len, ny = dx / len;
+  const cx = (x1 + x2) / 2 + nx * side * bulge;
+  const cy = (y1 + y2) / 2 + ny * side * bulge;
+  const m = 1 - t;
+  const tx = 2 * m * (cx - x1) + 2 * t * (x2 - cx);
+  const ty = 2 * m * (cy - y1) + 2 * t * (y2 - cy);
+  const tl = Math.hypot(tx, ty) || 1;
+  return {
+    x: m * m * x1 + 2 * m * t * cx + t * t * x2,
+    y: m * m * y1 + 2 * m * t * cy + t * t * y2,
+    ux: tx / tl, uy: ty / tl,
+  };
+}
+
+// 地图平移缩放。滚轮以光标为中心，拖拽只改变换，不重画陆地。
+(function bindSitrepMapZoom() {
+  const svg = document.getElementById("sitrepSvg");
+  if (!svg) return;
+  svg.addEventListener("wheel", ev => {
+    ev.preventDefault();
+    const ctm = svg.getScreenCTM();
+    if (!ctm) return;
+    const pt = svg.createSVGPoint();
+    pt.x = ev.clientX;
+    pt.y = ev.clientY;
+    const p = pt.matrixTransform(ctm.inverse());
+    const k0 = sitrepView.k || 1;
+    const k1 = Math.min(8, Math.max(0.7, k0 * (ev.deltaY < 0 ? 1.12 : 1 / 1.12)));
+    const lx = (p.x - sitrepView.x) / k0;
+    const ly = (p.y - sitrepView.y) / k0;
+    sitrepView.k = k1;
+    sitrepView.x = p.x - lx * k1;
+    sitrepView.y = p.y - ly * k1;
+    applySitrepView();
+  }, { passive: false });
+  svg.addEventListener("mousedown", ev => {
+    if (ev.button !== 0) return;
+    sitrepDrag = { sx: ev.clientX, sy: ev.clientY, x: sitrepView.x, y: sitrepView.y };
+    svg.classList.add("grabbing");
+  });
+  window.addEventListener("mousemove", ev => {
+    if (!sitrepDrag) return;
+    sitrepView.x = sitrepDrag.x + (ev.clientX - sitrepDrag.sx);
+    sitrepView.y = sitrepDrag.y + (ev.clientY - sitrepDrag.sy);
+    applySitrepView();
+  });
+  window.addEventListener("mouseup", () => {
+    sitrepDrag = null;
+    svg.classList.remove("grabbing");
+  });
+})();
+function paintSitrepTime() {
+  const box = document.getElementById("sitrepTime");
+  const weeksEl = document.getElementById("sitrepWeeks");
+  const monthsEl = document.getElementById("sitrepMonths");
+  const scrub = document.getElementById("sitrepScrub");
+  if (!box || !weeksEl || !scrub) return;
+  const mode = document.getElementById("sitrepMode").value;
+  const axis = sitrepWeekAxis();
+  const axisKey = mode + "|" + axis.join(",");
+  box.classList.toggle("strike", mode === "strike");
+  if (box.dataset.axis !== axisKey) {
+    const totals = {};
+    for (const e of ((sitrepData(mode) || {}).edges) || []) {
+      for (const [k, n] of Object.entries(edgeWeeks(e))) totals[k] = (totals[k] || 0) + n;
+    }
+    const max = Math.max(1, ...axis.map(k => totals[k] || 0));
+    weeksEl.innerHTML = axis.map(k => {
+      const h = Math.max(2, Math.round(((totals[k] || 0) / max) * 26));
+      return `<button type="button" class="sit-week" data-w="${k}" style="height:${h}px" title="${weekLabel(k)} ${totals[k] || 0} 次"></button>`;
+    }).join("");
+    const groups = [];
+    for (const k of axis) {
+      const month = addDays(k, 3).slice(0, 7);
+      if (!groups.length || groups[groups.length - 1].month !== month) groups.push({ month, n: 1 });
+      else groups[groups.length - 1].n += 1;
+    }
+    if (monthsEl) {
+      monthsEl.innerHTML = groups.map(g =>
+        `<span class="sit-mlab" style="flex:${g.n}">${Number(g.month.slice(5))}月</span>`
+      ).join("");
+    }
+    weeksEl.querySelectorAll(".sit-week").forEach(el => {
+      el.onclick = () => {
+        stopSitrepPlay();
+        sitrepWeek = el.dataset.w;
+        applySitrepFrame();
+      };
+    });
+    scrub.min = "0";
+    scrub.max = String(Math.max(0, axis.length - 1));
+    scrub.oninput = () => {
+      stopSitrepPlay();
+      sitrepWeek = axis[Number(scrub.value)] || "";
+      applySitrepFrame();
+    };
+    box.dataset.axis = axisKey;
+  }
+  const idx = axis.indexOf(sitrepWeek);
+  weeksEl.querySelectorAll(".sit-week").forEach((el, i) => el.classList.toggle("on", i === idx));
+  if (idx >= 0 && document.activeElement !== scrub) scrub.value = String(idx);
+  const all = document.getElementById("sitrepAll");
+  if (all) all.classList.toggle("on", !sitrepWeek);
+  const when = document.getElementById("sitrepWhen");
+  if (when) {
+    if (!sitrepWeek) when.textContent = "全年累计";
+    else {
+      const n = sitrepEdges(mode).reduce((a, e) => a + e.n, 0);
+      when.textContent = `${weekLabel(sitrepWeek)} · ${n} 次`;
+    }
+  }
+}
+
+document.getElementById("sitrepPlay").onclick = () => {
+  const axis = sitrepWeekAxis();
+  if (!axis.length) return;
+  if (sitrepTimer) { stopSitrepPlay(); return; }
+  const btn = document.getElementById("sitrepPlay");
+  btn.textContent = "暂停";
+  btn.classList.add("on");
+  if (!sitrepWeek) sitrepWeek = axis[0];
+  applySitrepFrame();
+  sitrepTimer = setInterval(() => {
+    const i = axis.indexOf(sitrepWeek);
+    if (i < 0 || i >= axis.length - 1) { stopSitrepPlay(); return; }
+    sitrepWeek = axis[i + 1];
+    applySitrepFrame();
+  }, 700);
+};
+document.getElementById("sitrepAll").onclick = () => {
+  stopSitrepPlay();
+  sitrepWeek = "";
+  applySitrepFrame();
+};
+
+document.getElementById("sitrepMode").onchange = () => {
+  stopSitrepPlay();
+  sitrepViewReady = false;
+  sitrepSel = null;
+  buildSitrep();
+};
+document.getElementById("sitrepArc").onchange = () =>
+  drawSitrepMap(document.getElementById("sitrepMode").value);
+
 // ---------- 启动 ----------
-document.getElementById("meta").textContent =
-  `${G.meta.docs} 篇 · ${events.length} 事件 · ${G.meta.nodes} 节点`;
+document.getElementById("meta").textContent = "图谱加载中…";
 
 document.querySelectorAll("#tabs .tab").forEach(t => {
   t.onclick = () => {
@@ -1793,30 +3148,34 @@ document.querySelectorAll("#tabs .tab").forEach(t => {
     document.querySelectorAll(".view").forEach(x => x.classList.remove("on"));
     t.classList.add("on");
     document.getElementById("v-" + t.dataset.v).classList.add("on");
-    if (t.dataset.v === "map") setTimeout(() => { if (mapGeo) buildMap(); }, 30);
+    if (t.dataset.v === "map") setTimeout(() => { if (mapGeo && graphReady) buildMap(); }, 30);
     if (t.dataset.v === "net") setTimeout(() => { if (netNodes.length) fitNetView(); }, 30);
     if (t.dataset.v === "timeline") setTimeout(layoutTlBars, 30);
+    if (t.dataset.v === "sitrep") setTimeout(buildSitrep, 30);
   };
 });
 
-// 等布局稳定后再算，否则 clientHeight 可能还是 0
-// 加载世界地图数据后初始化地图视图
 fetch("world.geojson")
   .then(r => r.json())
   .then(d => {
     mapGeo = d;
-    if (document.getElementById("v-map").classList.contains("on")) buildMap();
+    buildCountryCentroids();
+    if (document.getElementById("v-map").classList.contains("on") && graphReady) buildMap();
+    if (document.getElementById("v-sitrep").classList.contains("on")) buildSitrep();
   })
   .catch(err => console.warn("地图数据加载失败", err));
 
-requestAnimationFrame(() => {
-  buildNet();
-  // 字体加载或滚动条出现会改变可用高度，再校正一次
-  setTimeout(() => { if (netNodes.length) fitNetView(); }, 120);
-});
-buildTimeline();
-buildRank();
-buildEvents();
+fetch(GRAPH_URL)
+  .then(r => {
+    if (!r.ok) throw new Error(String(r.status));
+    return r.json();
+  })
+  .then(ingestGraph)
+  .catch(err => {
+    console.warn("图谱加载失败", err);
+    const meta = document.getElementById("meta");
+    if (meta) meta.textContent = "图谱加载失败";
+  });
 </script>
 </body>
 </html>

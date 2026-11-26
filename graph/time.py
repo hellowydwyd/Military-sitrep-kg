@@ -426,6 +426,23 @@ def resolve_phrase(phrase: str | None, pub: date | None) -> str | None:
     return None
 
 
+def occur_day(phrase: str | None, publish_time: str | None) -> str:
+    """正文写出的日历日。当天、随后、今天、昨天不算，见报日也不回填。"""
+    text = str(phrase or "").strip()
+    if not text or text.lower() in EMPTY:
+        return ""
+    pub = parse_pub_date(publish_time)
+    for rx in (ISO_RE, YMD_CN, MD_CN, D_CN):
+        m = rx.search(text)
+        if not m:
+            continue
+        meta = resolve_meta(m.group(0), pub, None)
+        day = meta.get("day") or ""
+        if meta.get("precision") == "day" and len(day) == 10:
+            return day
+    return ""
+
+
 def _phrases(ev: dict) -> list[str]:
     out = [str(ev.get("raw_time") or "")]
     for arg in ev.get("arguments") or []:

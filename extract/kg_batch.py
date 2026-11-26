@@ -218,7 +218,12 @@ def main(argv: Optional[list[str]] = None) -> int:
                 row = extract_doc(doc)
                 if row.get("errors"):
                     err += 1
-                    consecutive_err += 1
+                    # 输出截断是单篇内容密度问题，不按接口故障累计
+                    if any("输出被截断" in str(e) or "finish_reason=length" in str(e)
+                           for e in row["errors"]):
+                        consecutive_err = 0
+                    else:
+                        consecutive_err += 1
                 else:
                     ok += 1
                     consecutive_err = 0
@@ -229,14 +234,18 @@ def main(argv: Optional[list[str]] = None) -> int:
                 )
             except Exception as exc:
                 err += 1
-                consecutive_err += 1
+                msg = f"{type(exc).__name__}: {exc}"
+                if "输出被截断" in msg or "finish_reason=length" in msg:
+                    consecutive_err = 0
+                else:
+                    consecutive_err += 1
                 row = {
                     "doc_id": doc.doc_id,
                     "source": doc.source,
                     "title": doc.title,
                     "publish_time": doc.publish_time,
                     "url": doc.url,
-                    "errors": [f"{type(exc).__name__}: {exc}"],
+                    "errors": [msg],
                     "entities": [],
                     "relations": [],
                     "events": [],

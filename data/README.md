@@ -5,7 +5,7 @@
 | 目录 | 来源 | 内容 | 入库 |
 | --- | --- | --- | --- |
 | `raw/huanqiu_mil/`、`raw/rss_api/` | 采集 | 按日 jsonl，一篇一行，含标题、正文、时间、链接 | 是 |
-| `extract/` | `extract.kg_batch` | 七类事件、六类实体、封闭论元、结构关系 | 否（体积大） |
+| `extract/` | `extract.kg_batch` | 八类事件、六类实体、封闭论元、结构关系 | 否（体积大） |
 | `dataset/` | `dataset.build` | NER / EE / RE 三分卷，7:1.5:1.5 | 是 |
 | `dataset/export/` | `dataset.export` | BIO / CMNEE / DuIE 三种格式 | 是 |
 | `annotations/` | 标注工具 | 每任务每标注员一个 jsonl | 否（随标注产生） |
